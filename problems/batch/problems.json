@@ -24,7 +24,7 @@
   "scoring": "all"
  },
  "5": {
-  "title": "อาหารที่ค่อย ๆ เย็นลง",
+  "title": "อาหารที่ค่อยๆ เย็นลง",
   "en": "Dishes That Cool Down",
   "tier": 0,
   "dir": "Mock_A03/6",
@@ -56,7 +56,7 @@
   "scoring": "all"
  },
  "13": {
-  "title": "สตริงแบบย่อ",
+  "title": "string แบบย่อ",
   "en": "Compressed Strings",
   "tier": 0,
   "dir": "Mock_A05/1",
@@ -224,7 +224,7 @@
   "scoring": "all"
  },
  "41": {
-  "title": "โครงข่ายไฟฟ้าที่ค่อย ๆ ขยาย",
+  "title": "โครงข่ายไฟฟ้าที่ค่อยๆ ขยาย",
   "en": "Growing Network",
   "tier": 0,
   "dir": "Mock_B05/3",

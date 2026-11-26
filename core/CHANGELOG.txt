@@ -1,5 +1,11 @@
 POSN Practice Judge - changes
 
+7.4.1  ปรับถ้อยคำโจทย์ตามที่ครูตรวจ: ชื่อ คำศัพท์ และการจัดบรรทัด (โจทย์ ตัวอย่าง และ test ไม่เปลี่ยน)
+     - Statements updated after the teacher's review: character and party names, terms (string, คอลัมน์,
+       แชท, set, CEO, ...), clearer wording in some input sections ("บรรทัดที่ i"), a short story opening
+       on A05/4, and better Thai line breaking in the PDFs.
+     - Problems, limits, sample data and tests are unchanged; no PDF has a new name.
+
 7.4  ส่งผลตรวจให้ครูและห้อง Discord ของตัวเอง (ล็อกอินครั้งเดียวด้วยรหัสจากครู)
      - Reports to your teacher: the first time you judge, the judge asks for your student code (<name>-XXXX)
        and two yes/no questions (send your scores; keep a copy of your code). Then every result goes to
