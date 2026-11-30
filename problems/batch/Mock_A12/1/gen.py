@@ -1,10 +1,12 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# c = the number of workers with A_i > B_i; a plan (x, y) "binds" when x > c or N - y < c.
+# A test is c_0..c_4 and the wheels [a_i, b_i]. The number of outcomes (product of the widths) times max(c) is kept
+# <= 4 * 10^18, which bounds the answer. Big tests: N = 50 000, most wheels fixed (a_i = b_i), a few wide ones at random
+# positions; wheels of width up to 2 * 10^9 + 1 make a loop over every value of every wheel too slow.
 import os, random
 
-random.seed(1121)
+random.seed(2012005)
 rnd = random.random
-MAXN, MAXQ, MAXV = 100000, 100000, 100000
+MAXN, MAXV, MAXC, MAXANS = 50000, 10 ** 9, 10 ** 9, 4 * 10 ** 18
 tests = []
 
 
@@ -12,95 +14,103 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(a, b, qs):
-    n, q = len(a), len(qs)
-    assert 1 <= n <= MAXN and 1 <= q <= MAXQ and len(b) == n
-    assert all(0 <= v <= MAXV for v in a) and all(0 <= v <= MAXV for v in b)
-    assert all(0 <= x and 0 <= y and x + y <= n for x, y in qs)
-    lines = [f"{n} {q}", " ".join(map(str, a)), " ".join(map(str, b))]
-    lines += [f"{x} {y}" for x, y in qs]
-    tests.append("\n".join(lines) + "\n")
+def add(c, wheels):
+    n = len(wheels)
+    assert 1 <= n <= MAXN and len(c) == 5 and all(1 <= x <= MAXC for x in c)
+    prod = 1
+    for a, b in wheels:
+        assert -MAXV <= a <= b <= MAXV
+        prod *= b - a + 1
+    assert prod * max(c) <= MAXANS
+    tests.append(f"{n}\n" + " ".join(map(str, c)) + "\n" + "".join(f"{a} {b}\n" for a, b in wheels))
 
 
-def positives(a, b):
-    return sum(1 for u, v in zip(a, b) if u > v)
+def wheel(w, lo=-MAXV, hi=MAXV):
+    """a wheel of width w with both ends in [lo, hi]"""
+    a = ri(lo, hi - w + 1)
+    return (a, a + w - 1)
 
 
-def plans(n, c, q, wide=0.8, low=0.1, narrow=0.05):
-    """wide: small x and y (the best count c is allowed); low: x > c (mango needs more workers);
-    the rest: N - y < c (longan needs more workers). Binding plans are mostly close to c."""
-    m = max(1, n // 50)
-    out = []
-    for _ in range(q):
-        t = rnd()
-        if t < wide or (t < wide + low and c == n) or (t >= wide + low and c == 0):
-            x, y = ri(0, m), ri(0, m)
-        elif t < wide + low:
-            x = c + 1 + int(rnd() ** 3 * (n - c - 1))
-            y = ri(0, min(n - x, m))
-        else:
-            y = n - c + 1 + int(rnd() ** 3 * (c - 1))
-            x = ri(0, min(n - y, m))
-        if rnd() < narrow and x + y < n:   # a narrower window now and then
-            s = ri(0, n - x - y)
-            if rnd() < 0.5:
-                x += s
-            else:
-                y += s
-        out.append((x, y))
-    return out
+def fixed(lo=-MAXV, hi=MAXV):
+    x = ri(lo, hi)
+    return (x, x)
 
 
-def all_plans(n):
-    return [(x, y) for x in range(n + 1) for y in range(n + 1 - x)]
+def big(widths, c, lo=-MAXV, hi=MAXV, n=MAXN):
+    """n wheels: the given widths at random positions, the rest fixed"""
+    ws = [wheel(w, lo, hi) for w in widths]
+    ws += [fixed(lo, hi) for _ in range(n - len(ws))]
+    random.shuffle(ws)
+    add(c, ws)
 
 
-def uni(n, lo=0, hi=MAXV):
-    return [ri(lo, hi) for _ in range(n)]
+def nz(w):
+    """a width that is not a multiple of 5 (one such wheel would make every remainder equally likely)"""
+    return w if w % 5 else w - 1
 
 
-def near(base, spread):
-    return [min(MAXV, max(0, v + ri(-spread, spread))) for v in base]
+def fill(budget, wmin, wmax):
+    """random widths in [wmin, wmax] (log-uniform, no multiple of 5) while their product stays <= budget"""
+    out, prod = [], 1
+    while True:
+        w = nz(int(wmin * (wmax / wmin) ** rnd()))
+        if prod * w > budget:
+            w = nz(budget // prod)
+            if w >= 2:
+                out.append(w)
+            return out
+        out.append(w)
+        prod *= w
 
 
-def big(a, b, q=MAXQ, **kw):
-    add(a, b, plans(len(a), positives(a, b), q, **kw))
+def cs(hi):
+    return [ri(1, hi) for _ in range(5)]
 
 
 # samples
-add([5, 3, 7, 2], [4, 6, 1, 2], [(1, 2), (0, 3), (4, 0)])
-add([2, 9, 4], [6, 5, 3], [(0, 2), (3, 0), (1, 1)])
-add([8], [3], [(0, 1), (1, 0)])
-add([10, 0, 6, 6, 3], [1, 7, 6, 2, 9], [(0, 5), (4, 1)])
-add([4, 4, 4, 4, 4, 4], [1, 2, 3, 5, 6, 7], [(1, 4), (2, 2), (0, 3), (5, 0)])
-# hidden: small and medium (brute checks these)
-add([0], [0], [(0, 0), (1, 0), (0, 1)])
-add([MAXV, MAXV], [MAXV, 0], all_plans(2))
-a = uni(8, 0, 20); b = uni(8, 0, 20); add(a, b, all_plans(8))
-a = uni(12, 0, 5); add(a, a[:], all_plans(12))                            # every worker picks the same
-a = uni(15, 0, 10); b = uni(15, 0, 10); add(a, b, all_plans(15))
-a = uni(1000); b = uni(1000); big(a, b, 2000)
-a = uni(1500, 50000); b = uni(1500, 0, 60000); big(a, b, 2000)           # most prefer mango
-a = uni(1500, 0, 60000); b = uni(1500, 50000); big(a, b, 2000)           # most prefer longan
-a = uni(2000, 0, 10); b = uni(2000, 0, 10); big(a, b, 2000)              # many equal pairs
-# hidden: big (N = Q = 100000)
-N = MAXN
-big(uni(N), uni(N))
-big(uni(N), uni(N), wide=0.8, low=0.1, narrow=0.0)
-big(uni(N), uni(N), wide=0.2, low=0.4, narrow=0.3)
-big(uni(N, 30000), uni(N, 0, 70000))
-big(uni(N, 0, 70000), uni(N, 30000))
-big(uni(N, 90000), uni(N, 90000))                                        # values near the top
-a = uni(N); big(a, near(a, 3))                                           # nearly equal, many ties
-a = uni(N); big(a, a[:])                                                 # all equal
-big([MAXV] * N, uni(N))                                                  # c close to N
-big(uni(N), [MAXV] * N)                                                  # c = 0
-big([MAXV] * N, [MAXV] * N, wide=0.9, low=0.05)
-b = uni(N); big([min(MAXV, v + ri(0, 20)) for v in b], b)               # greedy by A looks fine
-a = uni(N); big(a, [min(MAXV, max(0, MAXV - v + ri(-1000, 1000))) for v in a])
-a = [ri(0, 10000) for _ in range(N)]; big(a, [ri(0, 10000) for _ in range(N)])  # small values
-big(uni(N), uni(N), wide=1.0, low=0.0, narrow=0.0)                                   # only wide plans
-big(uni(N), uni(N), wide=0.0, low=0.5)                                   # only binding plans
+add([1, 2, 3, 4, 5], [(1, 3), (2, 4)])
+add([7, 1, 2, 9, 3], [(-4, 0), (6, 6)])
+add([3, 1, 4, 1, 5], [(-7, 7)])
+add([10, 20, 30, 40, 50], [(-12, -9), (100, 101), (-3, 5), (8, 8)])
+add([5, 8, 2, 6, 4], [(-100, 100), (37, 61), (-25, -1), (12, 12), (-9, 9)])
+# hidden: small (brute checks these)
+add(cs(10 ** 9), [(-999999998, -999999998)])
+add(cs(100), [wheel(ri(1, 7), -30, 30) for _ in range(6)])
+add(cs(1000), [wheel(ri(1, 4), -40, -1) for _ in range(10)])
+add(cs(10 ** 6), [wheel(ri(1, 3), MAXV - 50, MAXV) if rnd() < 0.5 else wheel(ri(1, 3), -MAXV, -MAXV + 50)
+                  for _ in range(14)])
+add(cs(10 ** 9), [wheel(ri(150, 200), -500, 500) for _ in range(3)])
+# medium
+add(cs(4 * 10 ** 8), [(-MAXV, MAXV)])
+big(fill(10 ** 15, 2, 40), cs(1000), n=1000)
+# big: one wheel over (almost) the whole range plus another wide one; up to about 4 * 10^9 values in all, so a loop
+# over every value of every wheel is far too slow
+w = 2 * MAXV + 1 - ri(0, 1000)
+big([w, nz(min(2 * MAXV + 1, MAXANS // w) - ri(0, 10 ** 5))], [1] * 5)
+big([2 * MAXV - 2, nz(MAXANS // 2 // (2 * MAXV - 2) - ri(0, 10 ** 5))], cs(2))
+big([MAXV - 1, MAXV - 2, 4], [1, 1, 1, 1, 1], -MAXV, -1)              # answer just below 4 * 10^18
+big([nz(2 * MAXV - ri(0, 10 ** 6)), nz(ri(10 ** 6, 3 * 10 ** 6))] + [3, 2, 4], cs(5))
+w = nz(2 * MAXV + 1 - ri(0, 10 ** 6))
+big([w, nz(ri(19 * 10 ** 8, min(2 * MAXV + 1, MAXANS // w))), 1], cs(1))
+big([nz(ri(155 * 10 ** 7, 16 * 10 ** 8)), nz(ri(15 * 10 ** 8, 16 * 10 ** 8))], cs(1), -MAXV, 6 * 10 ** 8)  # mostly negative
+# big: many small widths
+big([5] * 25, cs(3))                                                 # every remainder equally likely
+big([2] * 56, cs(10))
+big([3] * 28 + [4] * 5, cs(30), -MAXV, -1)
+big(fill(10 ** 12, 2, 9), [10 ** 6 - ri(0, 100) for _ in range(5)])
+big(fill(10 ** 16, 2, 1000), cs(100))
+big(fill(10 ** 17, 6, 10 ** 6), cs(10), -MAXV, MAXV // 10)
+big(fill(10 ** 13, 7, 5 * 10 ** 4), cs(10 ** 5), -MAXV, -1)
+big(fill(10 ** 18 // 50, 1000, 10 ** 8), cs(50))
+big(fill(10 ** 14, 2, 20), cs(10 ** 4), -1000, 1000)
+big(fill(10 ** 17, 2, 2 * MAXV), cs(8))
+# big: every wheel fixed
+big([], cs(MAXC))
+big([], cs(MAXC), -MAXV, -1)
+# big: two wheels over almost the whole range (about 4 * 10^9 values in all)
+for _ in range(3):
+    w1 = nz(2 * MAXV + 1 - ri(0, 100))
+    big([w1, nz(min(2 * MAXV + 1, MAXANS // w1))], [1] * 5)
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t

@@ -1,13 +1,11 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# Each student is a subset of {M, P, C} (bit 1 = M, 2 = P, 4 = C), written as its letters in a random order or `-`.
-# Many tests have at least 3 students with no subject (the - C(none, 3) term of the count); big tests have
-# N = 200000 (answers up to ~1.3 * 10^15).
+# Most tests are built from the offsets q_0 = 0, q_1, ..., q_(N-1) of every stop from the first one
+# (a_i = a_1 + q_(i-1), d_i = q_i - q_(i-1)); the record has exactly one sequence iff M - 1 = max(q) - min(q).
 import os, random
 
-random.seed(6022027)
+random.seed(2020205)
 rnd = random.random
-MAXN = 200000
-LET = "MPC"
+MAXN, MAXM, MAXD = 200000, 10 ** 18, 10 ** 9
 tests = []
 
 
@@ -15,81 +13,120 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def word(mask):
-    s = [LET[b] for b in range(3) if mask >> b & 1]
-    for i in range(len(s) - 1, 0, -1):          # random letter order
-        j = ri(0, i)
-        s[i], s[j] = s[j], s[i]
-    return "".join(s) if s else "-"
+def add(m, d):
+    n = len(d) + 1
+    assert 2 <= n <= MAXN and 1 <= m <= MAXM
+    assert all(-MAXD <= x <= MAXD for x in d)
+    tests.append(f"{n} {m}\n" + " ".join(map(str, d)) + "\n")
 
 
-def add_words(ws):
-    n = len(ws)
-    assert 1 <= n <= MAXN
-    for w in ws:
-        assert w == "-" or (1 <= len(w) <= 3 and len(set(w)) == len(w) and set(w) <= set(LET))
-    tests.append(f"{n}\n" + " ".join(ws) + "\n")
+def diffs(q):
+    """q = offsets of stops 2..N from stop 1 (q_0 = 0 is implicit)"""
+    out, prev = [], 0
+    for x in q:
+        out.append(x - prev)
+        prev = x
+    return out
 
 
-def add_masks(masks):
-    add_words([word(m) for m in masks])
+def span(d):
+    s = lo = hi = 0
+    for x in d:
+        s += x
+        if s < lo:
+            lo = s
+        if s > hi:
+            hi = s
+    return hi - lo
 
 
-def weighted(n, w):
-    """n masks, mask m with weight w[m]"""
-    tot = sum(w)
-    acc, out = [], 0
-    for x in w:
-        out += x
-        acc.append(out / tot)
-    res = []
-    for _ in range(n):
-        r = rnd()
-        m = 0
-        while m < 7 and r >= acc[m]:
-            m += 1
-        res.append(m)
-    return res
+def walk(n, step):
+    return [ri(-step, step) for _ in range(n - 1)]
 
 
-# samples
-add_words(["M", "P", "C", "MP", "M"])
-add_words(["MC", "P", "PC", "C"])
-add_words(["MPC", "-", "M", "P", "C", "MC"])
-add_words(["PM", "C", "-", "CP", "M", "M", "P"])
-add_words(["M", "MP", "P", "PC", "C", "CM", "-", "M"])
-# hidden: small (brute checks these)
-add_words(["MPC"])
-add_words(["MPC", "MPC"])
-add_words(["MPC", "-", "-"])
-add_words(["M", "P", "-", "C", "-", "-", "-"])
-add_masks([ri(0, 7) for _ in range(60)])
-add_masks(weighted(300, [5, 3, 3, 1, 3, 1, 1, 0]))      # nobody good at everything, many with nothing
-add_masks(weighted(400, [0, 4, 4, 1, 4, 1, 1, 0]))      # nobody with nothing
-add_masks(weighted(500, [10, 1, 1, 1, 1, 1, 1, 1]))
-add_masks(weighted(450, [1, 3, 3, 3, 0, 0, 0, 0]))      # nobody good at C: 0
-add_masks(weighted(500, [2, 0, 0, 3, 0, 3, 3, 0]))      # pairs of subjects only
-# hidden: big (N = 200000)
+def from_stops(a):
+    return [a[i + 1] - a[i] for i in range(len(a) - 1)]
+
+
 N = MAXN
-add_masks([7] * N)                                       # every team
-add_masks([0] * N)                                       # no team
-add_masks([0] * (N - 3) + [1, 2, 4])                     # exactly one team
-add_masks([ri(0, 7) for _ in range(N)])
-add_masks([ri(0, 7) for _ in range(N)])
-add_masks(weighted(N, [6, 3, 3, 1, 3, 1, 1, 0]))
-add_masks(weighted(N, [1, 1, 1, 1, 1, 1, 1, 1000]))      # almost everyone good at everything
-add_masks(weighted(N, [1000, 1, 1, 1, 1, 1, 1, 1]))      # almost everyone good at nothing
-add_masks(weighted(N, [3, 1, 1, 0, 1, 0, 0, 0]))         # single subjects and nothing
-add_masks(weighted(N, [0, 1, 1, 0, 1, 0, 0, 0]))
-add_masks(weighted(N, [1, 0, 0, 5, 0, 5, 5, 0]))
-add_masks(weighted(N, [4, 2, 2, 2, 2, 2, 2, 0]))
-add_masks(weighted(N, [5, 1, 9, 1, 2, 1, 1, 0]))
-add_masks(weighted(N, [1, 3, 3, 3, 0, 0, 0, 0]))         # nobody good at C: 0
-add_masks(weighted(N, [2, 7, 0, 0, 1, 0, 0, 0]))         # few good at C
-add_masks([0] * (N // 2) + [7] * (N // 2))
-add_masks([ri(1, 7) for _ in range(N)])
-add_masks(weighted(N, [9, 0, 0, 0, 0, 0, 0, 1]))
-add_masks(weighted(N, [20, 1, 1, 0, 1, 0, 0, 0]))
+# samples
+add(6, [2, -3, 4, -1])                      # 2 sequences
+add(7, [3, -5, 2, 4, -1])                   # exactly one
+add(5, [4, -2, -3])                         # none
+add(100, [-7, 10])
+add(9, [1, 4, -6, 2, 3, -1, 4])             # exactly one
+# hidden: small (brute checks these)
+add(1, [0])
+add(2, [3])                                 # none
+add(MAXM, [-MAXD])
+d = [ri(1, 9) for _ in range(30)]           # every stop after the first is higher: stop 1 is the lowest
+add(span(d) + 1, d)
+d = [-ri(1, 9) for _ in range(40)]          # stop 1 is the highest
+add(span(d) + 1, d)
+d = walk(50, 6)
+add(span(d) + 3, d)
+d = walk(1000, 50)
+add(span(d), d)                             # none, short by one
+q = [ri(1, 3000) for _ in range(2999)]      # stop 1 is the only lowest one
+add(span(diffs(q)) + 1, diffs(q))
+a = [ri(1, 2500) for _ in range(5000)]
+a[ri(0, 4999)], a[ri(0, 4999)] = 1, 2500
+add(2500, from_stops(a))                    # labels 1..M, both ends used
+q = [-ri(1, 10 ** 9 - 1) for _ in range(20)]
+q[-1] = 1 - 10 ** 9
+add(10 ** 9, diffs(q))                      # stop 1 is the only highest one, exactly one
+# hidden: big (N = 200000)
+d = walk(N, MAXD)
+add(span(d) + 1, d)                         # exactly one, stops up to ~10^11
+d = walk(N, MAXD)
+add(MAXM, d)
+d = walk(N, MAXD)
+add(span(d) - ri(1, 10 ** 10), d)           # none
+d = walk(N, MAXD)
+add(span(d) + 2, d)
+a = [ri(1, N) for _ in range(N)]
+a[ri(0, N - 1)], a[ri(0, N - 1)] = 1, N
+add(N, from_stops(a))                       # labels 1..N as in a delivery log
+a = [ri(N // 2 - 100, N // 2 + 100) for _ in range(N - 2)] + [3, N - 2]
+add(N, from_stops(a))                       # stays near the middle until the last two stops
+a = [ri(N // 2 - 100, N // 2 + 100) for _ in range(N - 2)] + [N + 1, 1]
+add(N, from_stops(a))                       # none, short by one, at the last two stops
+d = [ri(1, 20000) for _ in range(N - 1)]    # stop 1 is the lowest
+add(span(d) + 1, d)
+d = [-ri(1, 20000) for _ in range(N - 1)]   # stop 1 is the highest
+add(span(d) + ri(1, 10 ** 12), d)
+add(1, [0] * (N - 1))
+add(MAXM, [0] * (N - 1))
+d = walk(N, 1)
+add(span(d) + 1, d)
+q, x = [], 0                                # stop 1 is the only lowest one, big steps
+for _ in range(N - 1):
+    x += ri(-MAXD, MAXD)
+    if x <= 0:
+        x = -x + 1
+    q.append(x)
+add(span(diffs(q)) + 1, diffs(q))
+q, x = [], 0                                # stop 1 is the only highest one, big steps
+for _ in range(N - 1):
+    x += ri(-MAXD, MAXD)
+    if x >= 0:
+        x = -x - 1
+    q.append(x)
+add(MAXM - ri(0, 10 ** 15), diffs(q))
+d = walk(N, 1000)
+d[ri(0, N - 2)] = MAXD
+add(span(d) + 1, d)                         # one huge move
+d = [ri(-MAXD, MAXD // 2) for _ in range(N - 1)]
+add(ri(10 ** 17, MAXM), d)                  # drifts down: lowest stop near the end
+d = [ri(-MAXD // 2, MAXD) for _ in range(N - 1)]
+add(span(d) + 1, d)                         # drifts up: lowest near the start, highest near the end
+d = walk(N, 10 ** 6)
+add(span(d) - ri(1, 10 ** 6), d)            # none
+d = walk(N, 10 ** 5)
+d[ri(N // 2, N - 2)] = -MAXD
+add(MAXD, d)                                # none: one move as long as the rail
+d = [ri(-MAXD, MAXD // 3) for _ in range(N - 1)]
+add(span(d) + 1, d)
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t

@@ -23,8 +23,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   25,
    87,
+   25,
    148,
    88,
    149,
@@ -41,10 +41,10 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
+   92,
    150,
    151,
    56,
-   92,
    69,
    5
   ],
@@ -59,8 +59,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   93,
    152,
+   93,
    114,
    32,
    63,
@@ -77,8 +77,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   13,
    100,
+   13,
    117,
    154,
    21,
@@ -113,12 +113,12 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
+   157,
    97,
    115,
    14,
    8,
-   78,
-   157
+   78
   ],
   "target_th": "*400* ผ่าน \\ *500* ลุ้น 5 อันดับแรก \\ *600* อันดับต้น",
   "focus_th": "โจทย์ 6 ข้อ ไม่มี subtask ข้อละ 100 หรือ 0 คะแนน",
@@ -131,8 +131,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   98,
    116,
+   98,
    20,
    113,
    158,
@@ -167,10 +167,10 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
+   15,
    19,
    67,
    50,
-   15,
    163,
    164
   ],
@@ -185,8 +185,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   112,
    118,
+   112,
    38,
    105,
    3,
@@ -203,8 +203,8 @@
   "level_th": "Track A",
   "level_en": "Track A",
   "problems": [
-   107,
    108,
+   107,
    166,
    109,
    110,

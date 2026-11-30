@@ -1,14 +1,12 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# Job i needs skill p_i and adds g_i when done; at most K jobs may be passed on; print the smallest start.
-# Hidden tests: tiny edge cases, small random (brute tries every set of passed jobs), medium (brute dp),
-# then max tests: large gains (the running skill passes 2^31), small gains with large answers,
-# hard jobs late in the day (every check below the answer runs to the end), K = N (answer 0),
-# answer equal to max p, all gains 0, increasing / decreasing needs.
+# c = a // L is the number of pieces of a pipe; a pipe is "exact" when a % L == 0.
+# Queries mix: sums of the smallest exact c's (hit exactly, or just above), random K in [1, P],
+# large K above the sum of every exact c, and K > P (answer -1).
 import os, random
 
-random.seed(7202)
+random.seed(4010)
 rnd = random.random
-MAXN, MAXV = 100000, 10 ** 9
+MAXN, MAXQ, MAXL, MAXA, MAXK = 100000, 100000, 10 ** 9, 10 ** 9, 10 ** 15
 tests = []
 
 
@@ -16,105 +14,105 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(k, p, g):
-    n = len(p)
-    assert 1 <= n <= MAXN and len(g) == n and 0 <= k <= n
-    assert all(0 <= x <= MAXV for x in p) and all(0 <= x <= MAXV for x in g)
-    tests.append(f"{n} {k}\n" + " ".join(map(str, p)) + "\n" + " ".join(map(str, g)) + "\n")
+def add(L, a, ks):
+    n, q = len(a), len(ks)
+    assert 1 <= n <= MAXN and 1 <= q <= MAXQ and 1 <= L <= MAXL
+    assert all(1 <= x <= MAXA for x in a)
+    assert all(1 <= k <= MAXK for k in ks)
+    tests.append(f"{n} {q} {L}\n" + " ".join(map(str, a)) + "\n" + " ".join(map(str, ks)) + "\n")
 
 
-def rand_case(n, k, plo, phi, glo, ghi):
-    return k, [ri(plo, phi) for _ in range(n)], [ri(glo, ghi) for _ in range(n)]
+def pipes(n, L, p_exact, cmin, cmax):
+    """n pipes; with probability p_exact a multiple of L with c in [cmin, cmax], else a non-multiple"""
+    a = []
+    hi_c = min(cmax, MAXA // L)
+    for _ in range(n):
+        if rnd() < p_exact:
+            a.append(L * ri(cmin, hi_c))
+        else:
+            while True:
+                x = ri(1, MAXA) if rnd() < 0.5 or L * (hi_c + 1) > MAXA else ri(1, L * (hi_c + 1))
+                if x % L:
+                    break
+            a.append(x)
+    return a
 
 
-def late_hard(n, k, m, glo, ghi, plo):
-    """easy jobs with small gains, then m hard jobs (p near 10^9) at the end; K < m"""
-    p = [ri(0, 100) for _ in range(n - m)] + [ri(plo, MAXV) for _ in range(m)]
-    g = [ri(glo, ghi) for _ in range(n)]
-    return k, p, g
-
-
-def ramp(n, k, step, jitter, gain):
-    """needs grow along the day by about step per job, each job adds about gain"""
-    p = [min(MAXV, max(0, i * step + ri(-jitter, jitter))) for i in range(n)]
-    g = [ri(max(0, gain - jitter), gain + jitter) for _ in range(n)]
-    return k, p, g
-
-
-def easy_start(p, g, m):
-    """the first m jobs are easy and give nothing"""
-    for i in range(m):
-        p[i], g[i] = ri(0, 1000), 0
-    return p, g
+def queries(a, L, q, w_hit=2, w_near=1, w_rand=1, w_top=6, w_over=0.3):
+    exact = sorted(x // L for x in a if x % L == 0)
+    P = sum(x // L for x in a)
+    pre = [0]
+    for c in exact:
+        pre.append(pre[-1] + c)
+    ws = [w_hit, w_near, w_rand, w_top, w_over]
+    tot = sum(ws)
+    ks = []
+    for _ in range(q):
+        r = rnd() * tot
+        if r < ws[0] and len(pre) > 1:
+            k = pre[ri(1, len(pre) - 1)]
+        elif r < ws[0] + ws[1] and len(pre) > 1:
+            m = ri(1, len(pre) - 1)
+            nxt = exact[m] if m < len(exact) else 1
+            k = pre[m] + ri(1, max(1, nxt - 1))
+        elif r < ws[0] + ws[1] + ws[2]:
+            k = ri(1, max(1, P))
+        elif r < ws[0] + ws[1] + ws[2] + ws[3]:
+            k = ri(max(1, pre[-1]), max(1, P))
+        else:
+            k = ri(P + 1, min(MAXK, 2 * P + 10))
+        ks.append(max(1, min(k, MAXK)))
+    return ks
 
 
 # samples
-add(1, [3, 6, 2, 9, 7], [2, 1, 4, 0, 3])
-add(0, [0, 4, 3, 10], [3, 2, 5, 1])
-add(2, [8, 1, 5, 12, 6, 20], [3, 2, 2, 4, 6, 1])
-add(3, [10, 2, 30, 4, 25, 7, 40], [5, 6, 1, 8, 2, 9, 3])
-add(1, [5, 9, 14, 3, 20, 11, 26, 30], [4, 5, 2, 6, 3, 7, 4, 1])
+add(3, [7, 6, 9, 4], [3, 5, 9])
+add(5, [5, 5, 12], [2, 3, 4])
+add(4, [8, 13, 4, 20, 2, 16], [1, 6, 10, 11, 12])
+add(10, [35, 40, 100, 9, 60, 30], [2, 24, 26])
+add(2, [10, 3, 4, 7, 6, 12, 1], [4, 9, 16, 21])
 
-# hidden: tiny and small (brute tries every set of passed jobs)
-add(0, [7], [0])
-add(1, [6], [2])
-add(3, [0, 0, 5, 0, 9, 2, 0, 14, 3, 20, 1, 8], [4, 0, 3, 1, 0, 6, 2, 0, 5, 1, 0, 2])
-add(2, [0, 50, 60, 70, 80, 200, 90, 100, 300, 110, 120, 130, 140, 150, 400], [40] * 15)
-add(0, [ri(0, 1000) for _ in range(18)], [ri(0, 60) for _ in range(18)])
-add(5, [ri(0, 10 ** 6) for _ in range(18)], [ri(0, 10 ** 5) for _ in range(18)])
-# medium (brute dp)
-add(*rand_case(2000, 40, 0, 10 ** 4, 0, 20))
-add(*ramp(1500, 300, 10, 3, 7))
-add(*late_hard(2500, 20, 30, 0, 3, 9 * 10 ** 8))
+# hidden: small (brute checks these)
+add(1, [1], [1, 2])
+add(7, [6, 13, 20], [1, 2, 3, 4])                                    # no pipe is exact
+add(4, [4, 4, 4, 4, 4], [1, 3, 5, 6])                                # every pipe is exactly L
+add(1000, [999, 1000, 2000, 3500, 1], [1, 2, 3, 4, 5, 6, 7])
+for L, n, cmax in ((3, 12, 6), (5, 30, 9), (2, 60, 12)):
+    a = pipes(n, L, 0.6, 1, cmax)
+    a = [x if x <= 40 * L else ri(1, 40 * L) for x in a]
+    P = sum(x // L for x in a)
+    add(L, a, list(range(1, P + 3)))                                 # every K
+a = pipes(1000, 10 ** 8, 0.5, 1, 9)
+add(10 ** 8, a, queries(a, 10 ** 8, 1000))                           # medium
 
-# max tests
-N = MAXN
-# skill passes 2^31 within a few jobs once the first 1000 easy jobs are done
-k, p, g = rand_case(N, 0, 0, MAXV, 0, MAXV)
-for i in range(1000):
-    p[i], g[i] = ri(0, 1000), ri(0, 1)
-add(k, p, g)
-k, p, g = rand_case(N, 7, 0, MAXV, 0, MAXV)
-add(k, *easy_start(p, g, 3000))
-k, p, g = rand_case(N, 100, 0, MAXV, 10 ** 8, MAXV)
-add(k, *easy_start(p, g, 50000))
-add(*rand_case(N, 12, 0, MAXV, 0, 20))                      # small gains: the answer is large
-add(*rand_case(N, 5000, 0, MAXV, 0, 3000))
-add(*late_hard(N, 0, 3, 0, 2, 9 * 10 ** 8))
-add(*late_hard(N, 9, 25, 0, 5, 5 * 10 ** 8))
-add(*late_hard(N, 999, 1500, 0, 3, 8 * 10 ** 8))
-add(*ramp(N, 100, 5000, 2000, 4990))                        # needs grow a little faster than the gains
-add(*ramp(N, 10000, 5000, 4000, 4000))
-add(*ramp(N, 3, 5000, 100, 4950))
-add(N, [ri(0, MAXV) for _ in range(N)], [ri(0, MAXV) for _ in range(N)])        # K = N: answer 0
-add(N - 1, [ri(1, MAXV) for _ in range(N)], [ri(0, 10) for _ in range(N)])      # K = N - 1
-# answer = max p: the hardest job comes after many jobs with no gain
-add(0, [ri(0, 1000) for _ in range(N // 2)] + [MAXV] + [ri(0, MAXV) for _ in range(N - N // 2 - 1)],
-    [0] * (N // 2) + [ri(0, MAXV) for _ in range(N - N // 2)])
-add(777, [ri(0, MAXV) for _ in range(N)], [0] * N)          # no gains at all
-# a few huge gains early, then the needs rise to 10^9 (an int skill wraps below zero)
-k, p, g = rand_case(N, 50, 0, 10 ** 6, 0, 1000)
-for i in range(0, 4):
-    p[i], g[i] = ri(0, 10), MAXV
-for i in range(N // 2, N):
-    p[i] = ri(10 ** 9 - 10 ** 6, MAXV)
-add(k, p, g)
-# first job free with a big gain: answer 0 although K < N
-k, p, g = rand_case(N, 30, 0, MAXV, 0, 5000)
-p[0], g[0] = 0, MAXV
-add(k, p, g)
-# needs sorted increasing / decreasing
-k, p, g = rand_case(N, 200, 0, MAXV, 0, 4000)
-add(k, sorted(p), g)
-k, p, g = rand_case(N, 200, 0, MAXV, 0, 10 ** 5)
-add(k, sorted(p, reverse=True), g)
-# mostly easy jobs, but every 1000th job is hard; gains medium
-k = 10
-p = [ri(9 * 10 ** 8, MAXV) if i % 1000 == 999 else ri(0, 10 ** 5) for i in range(N)]
-g = [ri(0, 10 ** 5) for _ in range(N)]
-add(k, p, g)
+# hidden: big (N = Q = 100000)
+N, Q = MAXN, MAXQ
+for L, p, cmin, cmax in ((1, 1.0, 1, MAXA), (3, 0.9, 1, 4 * 10 ** 6), (17, 0.85, 1, 6 * 10 ** 7),
+                         (1000, 0.9, 1, 10 ** 6), (12345, 0.8, 1, 81000), (2, 0.95, 10 ** 6, 5 * 10 ** 8)):
+    a = pipes(N, L, p, cmin, cmax)
+    add(L, a, queries(a, L, Q))
+# large K: almost every query needs every exact pipe
+for L, p in ((5, 0.97), (999, 0.95), (40000, 0.97)):
+    a = pipes(N, L, p, 1, MAXA // L)
+    add(L, a, queries(a, L, Q, 1, 0, 1, 16, 1))
+# few pieces per pipe, many short pipes
+for L, p in ((10 ** 8, 0.9), (3 * 10 ** 8, 0.85), (10 ** 9, 0.9)):
+    a = pipes(N, L, p, 1, 10)
+    add(L, a, queries(a, L, Q))
+# every exact c equal, and exact c with a few huge values
+a = [7 * 123456 if rnd() < 0.9 else ri(1, MAXA) for _ in range(N)]
+add(7, a, queries(a, 7, Q))
+a = pipes(N, 50, 0.9, 1, 20)
+for i in range(300):
+    a[ri(0, N - 1)] = 50 * ri(10 ** 7, MAXA // 50)
+add(50, a, queries(a, 50, Q, 2, 1, 1, 6, 0))
+# exact pipes sorted from the largest c (input order = worst order), and K right at the sums
+a = sorted(pipes(N, 9, 0.85, 1, 10 ** 8), key=lambda x: (x % 9 != 0, -x))
+add(9, a, queries(a, 9, Q, 4, 1, 1, 4, 0))
+# half the queries above P
+a = pipes(N, 31, 0.6, 1, 3 * 10 ** 7)
+add(31, a, queries(a, 31, Q, 1, 1, 2, 1, 5))
 
-assert 25 <= len(tests) <= 35
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)

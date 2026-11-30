@@ -35,7 +35,7 @@
   "title": "หุ่นยนต์เลี้ยวน้อยครั้ง",
   "en": "Robot With Few Turns",
   "tier": 0,
-  "dir": "Mock_A07/4",
+  "dir": "Mock_A07/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -59,7 +59,7 @@
   "title": "string แบบย่อ",
   "en": "Compressed Strings",
   "tier": 0,
-  "dir": "Mock_A05/1",
+  "dir": "Mock_A05/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -67,7 +67,7 @@
   "title": "เสาสัญญาณ",
   "en": "Signal Towers",
   "tier": 0,
-  "dir": "Mock_A07/3",
+  "dir": "Mock_A07/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -75,7 +75,7 @@
   "title": "แผนการเรียน",
   "en": "Course Plan",
   "tier": 0,
-  "dir": "Mock_A10/4",
+  "dir": "Mock_A10/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -107,7 +107,7 @@
   "title": "พิมพ์สลับตัว",
   "en": "Keyboard Slips",
   "tier": 0,
-  "dir": "Mock_A10/1",
+  "dir": "Mock_A10/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -147,7 +147,7 @@
   "title": "กองกระป๋องสองสี",
   "en": "Two-Colour Can Pyramid",
   "tier": 0,
-  "dir": "Mock_A02/1",
+  "dir": "Mock_A02/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -259,7 +259,7 @@
   "title": "ทุกวันที่ k ฟรี",
   "en": "Every K-th Day Free",
   "tier": 0,
-  "dir": "Mock_A10/3",
+  "dir": "Mock_A10/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -275,7 +275,7 @@
   "title": "ไม้บรรทัดขีดน้อย",
   "en": "Ruler With Few Marks",
   "tier": 0,
-  "dir": "Mock_A03/3",
+  "dir": "Mock_A03/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -339,7 +339,7 @@
   "title": "ลงเขากับการกระโดดไกลหนึ่งครั้ง",
   "en": "Mountain Descent With One Long Jump",
   "tier": 0,
-  "dir": "Mock_A10/2",
+  "dir": "Mock_A10/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -379,7 +379,7 @@
   "title": "ลืมรหัสผ่าน",
   "en": "Forgotten Password",
   "tier": 0,
-  "dir": "Mock_A07/5",
+  "dir": "Mock_A07/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -403,7 +403,7 @@
   "title": "กล่องซ้อนกล่อง",
   "en": "Boxes Within Boxes",
   "tier": 0,
-  "dir": "Mock_A02/2",
+  "dir": "Mock_A02/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -427,7 +427,7 @@
   "title": "จัดกะทำงานใหม่",
   "en": "Reassigning Shifts",
   "tier": 0,
-  "dir": "Mock_A03/4",
+  "dir": "Mock_A03/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -435,7 +435,7 @@
   "title": "แผงว่างรอบลานตลาด",
   "en": "Free Stalls Around the Market",
   "tier": 0,
-  "dir": "Mock_A04/1",
+  "dir": "Mock_A04/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -443,7 +443,7 @@
   "title": "บันทึกจุดจอดของหุ่นยนต์",
   "en": "Robot Stop Log",
   "tier": 0,
-  "dir": "Mock_A07/1",
+  "dir": "Mock_A07/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -451,7 +451,7 @@
   "title": "ร้านตัดท่อเหล็ก",
   "en": "Pipe Cutting Shop",
   "tier": 0,
-  "dir": "Mock_A08/1",
+  "dir": "Mock_A08/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -459,7 +459,7 @@
   "title": "ลมพัดเข้ากับดัก",
   "en": "Blown Into the Traps",
   "tier": 0,
-  "dir": "Mock_A05/2",
+  "dir": "Mock_A05/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -483,7 +483,7 @@
   "title": "เก็บมะม่วงหรือเก็บลำไย",
   "en": "Mango or Longan",
   "tier": 0,
-  "dir": "Mock_A12/1",
+  "dir": "Mock_A12/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -491,7 +491,7 @@
   "title": "วงล้อนำโชค",
   "en": "Lucky Wheels",
   "tier": 0,
-  "dir": "Mock_A12/2",
+  "dir": "Mock_A12/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -524,7 +524,7 @@
   "title": "สั่งกล้าไม้จากสามร้าน",
   "en": "Seedlings From Three Nurseries",
   "tier": 0,
-  "dir": "Mock_A11/1",
+  "dir": "Mock_A11/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -548,7 +548,7 @@
   "title": "ทีมแข่งขันสามวิชา",
   "en": "A Team for Three Subjects",
   "tier": 0,
-  "dir": "Mock_A07/2",
+  "dir": "Mock_A07/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -556,7 +556,7 @@
   "title": "ช่างฝึกหัด",
   "en": "The Apprentice Mechanic",
   "tier": 0,
-  "dir": "Mock_A08/2",
+  "dir": "Mock_A08/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -572,7 +572,7 @@
   "title": "ที่ดินของหมู่บ้าน",
   "en": "Village Land Claims",
   "tier": 0,
-  "dir": "Mock_A11/2",
+  "dir": "Mock_A11/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -828,7 +828,7 @@
   "title": "ปั๊มลมลูกโป่ง",
   "en": "Balloon Pumps",
   "tier": 0,
-  "dir": "Mock_A03/1",
+  "dir": "Mock_A03/2",
   "samples": 5,
   "scoring": "all"
  },
@@ -836,7 +836,7 @@
   "title": "แบตเตอรี่เสริมของโดรน",
   "en": "Spare Drone Batteries",
   "tier": 0,
-  "dir": "Mock_A03/2",
+  "dir": "Mock_A03/3",
   "samples": 5,
   "scoring": "all"
  },
@@ -844,7 +844,7 @@
   "title": "ด่านลาวา",
   "en": "The Lava Level",
   "tier": 0,
-  "dir": "Mock_A04/2",
+  "dir": "Mock_A04/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -884,7 +884,7 @@
   "title": "เกมลูกแก้วชิงรางวัล",
   "en": "The Marble Prize Board",
   "tier": 0,
-  "dir": "Mock_A07/6",
+  "dir": "Mock_A07/1",
   "samples": 4,
   "scoring": "all"
  },

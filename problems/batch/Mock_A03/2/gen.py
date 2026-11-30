@@ -1,9 +1,9 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
 import os, random
 
-random.seed(70302)
+random.seed(31021)
 rnd = random.random
-MAXN, MAXK, MAXA = 200000, 10 ** 8, 10 ** 5
+MAXN, MAXV, MAXD = 200000, 10 ** 18, 10 ** 12
 tests = []
 
 
@@ -11,67 +11,93 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(m, k, a):
-    n = len(a)
+def add(S, d, t, shuffle=False):
+    t = list(t)
+    if shuffle:
+        random.shuffle(t)
+    n = len(t)
     assert 1 <= n <= MAXN
-    assert 0 <= m <= n
-    assert 0 <= k <= MAXK
-    assert all(1 <= v <= MAXA for v in a)
-    tests.append(f"{n} {m} {k}\n{' '.join(map(str, a))}\n")
+    assert 0 <= S <= MAXV and 1 <= d <= MAXD
+    assert all(0 <= x <= MAXV for x in t)
+    tests.append(f"{n} {S} {d}\n{' '.join(map(str, t))}\n")
 
 
-def uni(n, lo, hi):
-    return [ri(lo, hi) for _ in range(n)]
-
-
-def shuffled(a):
-    random.shuffle(a)
-    return a
+def from_levels(S, d, levels, off=None):
+    """child with level c arrives at S + c * d + offset (0 <= offset < d), so it can use c rounds of a pump"""
+    out = []
+    for c in levels:
+        o = off() if off else ri(0, d - 1)
+        out.append(S + c * d + o)
+    return out
 
 
 # samples
-add(2, 5, [3, 7, 4, 9])
-add(3, 4, [2, 5, 3])
-add(0, 100, [5, 2, 8])
-add(1, 100000000, [100000])
-add(4, 12, [10, 3, 25, 6, 4, 40, 7])
+add(10, 5, [18, 15, 21, 20, 27])
+add(4, 10, [20, 13, 30])
+add(7, 2, [9, 18, 14, 30, 25])
+add(8, 6, [27, 15, 16, 29, 21, 21, 29, 26])
+add(999999999999, 10 ** 12, [1999999999999, 3000000000000, 2999999999999])
 
-# hidden: small (brute.cpp checks these)
-add(1, 0, [1])
-add(5, 0, [4, 8, 3, 9, 6])                              # no batteries
-add(3, 30, [7, 7, 7, 7, 7])                             # equal times, too few seats
-add(6, 40, uni(6, 1, 10))
-add(3, 25, [2, 50, 1, 60, 3, 45, 70, 4])                # the seats run out first
-add(8, 150, uni(8, 1, 100000))
-add(12, 120, uni(20, 1, 60))
-add(25, 100, uni(40, 1, 30))
+# hidden: small (brute matches children to pump rounds on these)
+add(5, 3, [8])                                          # exactly S + d
+add(5, 3, [7])                                          # one minute short
+add(0, 1, [1, 1, 1, 1, 1, 1, 1, 1])                     # everyone at the first round
+add(20, 4, [3, 30, 40, 50, 60])                         # a child before the staff arrives
+add(0, 7, from_levels(0, 7, [1, 2, 2, 3, 3, 3, 4, 5], lambda: 6), True)   # offsets d - 1
+add(3, 5, from_levels(3, 5, [1, 1, 2, 2, 2, 3, 3, 3], lambda: 0), True)   # arrivals exactly on a round
+add(10 ** 18 - 9 * 10 ** 12, 10 ** 12, from_levels(10 ** 18 - 9 * 10 ** 12, 10 ** 12, [1, 1, 2, 3, 3, 4, 7, 8]), True)
+add(6, 9, from_levels(6, 9, [2, 2, 2, 2, 2, 2, 2, 2]), True)
+add(1, 4, from_levels(1, 4, [1, 1, 1, 2, 5, 6, 7, 8]), True)
+add(100, 1000, [99 + 1000] + from_levels(100, 1000, [1, 2, 3, 4, 5, 6]), True)
 
-# hidden: medium
-add(1000, MAXK, uni(1000, 90000, MAXA))                  # answers far above 2^31
-add(0, MAXK, uni(5000, 1, MAXA))                         # nobody may be sent
-add(3000, 0, uni(5000, 1, MAXA))                         # no batteries at all
 
-# hidden: big (n = 200 000)
+# hidden: big (every answer is large or -1)
+def big_s():
+    return ri(0, 10 ** 9)
+
+
 N = MAXN
-add(N, MAXK, uni(N, 1, MAXA))                            # random, every drone may be sent
-add(N, MAXK, [MAXA] * N)                                 # all equal, largest times
-add(N, MAXK, [1] * N)                                    # all equal, smallest times
-add(N, MAXK - 1, uni(N, 1, 100))
-add(N, MAXK, sorted(uni(N, 1000, MAXA)))
-add(N, MAXK, sorted(uni(N, 1, MAXA), reverse=True))
-add(N, MAXK, uni(N, 99990, MAXA))                        # many ties
-add(N, MAXK, shuffled([2 ** ri(0, 16) for _ in range(N)]))   # the answer is a multiple of many times
-add(N, MAXK, shuffled([1] * (N // 2) + [MAXA] * (N // 2)))
-add(N, 23456789, uni(N, 1, MAXA))
-# the seats run out: the weakest drones are very weak, the rest are strong
-add(1000, MAXK, shuffled(uni(1000, 1, 3) + uni(N - 1000, 60000, MAXA)))
-add(150000, MAXK, shuffled(uni(150000, 200, 300) + uni(N - 150000, 90000, MAXA)))
-add(1000, 99999000, shuffled([1] * 1000 + [MAXA] * (N - 1000)))    # exactly enough to reach the cap
-add(1000, 99998999, shuffled([1] * 1000 + [MAXA] * (N - 1000)))    # one battery short
-add(N - 1, MAXK, shuffled([1] * (N - 1) + [MAXA]))
-add(100000, MAXK, shuffled(uni(50000, 1, 5) + uni(N - 50000, 1, MAXA)))
-add(40000, MAXK, shuffled(uni(30000, 1, 20) + uni(N - 30000, 5000, MAXA)))
-add(120000, 90000000, shuffled(uni(100000, 1, 10) + uni(N - 100000, 2000, MAXA)))
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [1] * N), True)                                   # everyone in round 1: M = N
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [1] * (N // 4) + [2] * (N - N // 4)), True)        # M = N / 2
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [ri(1, 4) for _ in range(N)]), True)
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [ri(1, 3) for _ in range(N)], lambda: d - 1), True)  # offsets d - 1
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [ri(1, 3) for _ in range(N)], lambda: 0), True)      # exactly on a round
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+A = 61234
+add(S, d, from_levels(S, d, [(k + A - 1) // A for k in range(1, N + 1)]), True)  # staircase, M = A
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+A = 45000
+lv = [(k + A - 1) // A for k in range(1, N + 1)]
+lv[2 * A] = 2                                     # one child a round earlier: M = A + 1
+add(S, d, from_levels(S, d, lv, lambda: ri(d - 3, d - 1)), True)
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+lv = [1] * 1000 + [2] * 99000 + [ri(3, 1000) for _ in range(N - 100000)]     # tight in the middle
+add(S, d, from_levels(S, d, lv), True)
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+lv = [ri(1, 2) for _ in range(N - 1)] + [0]                                    # one child at S + d - 1
+add(S, d, from_levels(S, d, lv[:-1]) + [S + d - 1], True)
+S, d = ri(10 ** 8, 10 ** 9), ri(10 ** 6, 10 ** 7)
+add(S, d, from_levels(S, d, [ri(1, 3) for _ in range(N - 1)]) + [ri(0, S - 1)], True)   # before the staff
+S, d = big_s(), 1
+add(S, d, from_levels(S, d, [ri(1, 6) for _ in range(N)]), True)               # d = 1
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, sorted(from_levels(S, d, [ri(1, 5) for _ in range(N)])))             # sorted
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, sorted(from_levels(S, d, [ri(1, 5) for _ in range(N)]), reverse=True))   # reverse sorted
+S, d = big_s(), ri(10 ** 6, 10 ** 9)
+add(S, d, from_levels(S, d, [1] * 40000 + [ri(1, 40) for _ in range(N - 40000)]), True)
+S, d = big_s(), ri(2, 9)
+add(S, d, from_levels(S, d, [ri(1, 2) for _ in range(N)]), True)               # small d
+N2 = 150000                                                                    # values near 10^18
+S, d = MAXV - 4 * MAXD, MAXD
+add(S, d, from_levels(S, d, [ri(1, 3) for _ in range(N2)], lambda: ri(MAXD - 1000, MAXD - 1)), True)
+S, d = MAXV - 2 * MAXD - 1, MAXD
+add(S, d, [S + MAXD + ri(0, MAXD - 1) for _ in range(N2 - 1)] + [MAXV], True)  # M = N - 1
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t
