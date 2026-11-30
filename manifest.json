@@ -6045,7 +6045,7 @@
 "student/.vscode/tasks.json"
 ],
 "Mock_A01/1/1_Dark_Lord_Power_999999999.pdf": [
-"e7b2e95f602f724937124fdad6d5c153e75d005b5fad4c5cfcae706a46e4e7e4",
+"aedd7edecf338089947c63856a9827398b3180d32cb3f476faa79c7f9fc0e859",
 "student/Mock_A01/1/1_Dark_Lord_Power_999999999.pdf"
 ],
 "Mock_A01/2/2_Ramping_Up_Production.pdf": [
@@ -6053,7 +6053,7 @@
 "student/Mock_A01/2/2_Ramping_Up_Production.pdf"
 ],
 "Mock_A01/3/3_Tunnels_of_the_Gem_Mine.pdf": [
-"923ce1ba7f2fa9b572567f530f9ee80a8d1b84b2d8417c28146a96cc23754155",
+"8808bc086038c83af5ffb9c019decb577bb99b8e2e0ecda1bc5b043592c6cd70",
 "student/Mock_A01/3/3_Tunnels_of_the_Gem_Mine.pdf"
 ],
 "Mock_A01/4/4_Free_Tasting_Stalls.pdf": [
@@ -6061,7 +6061,7 @@
 "student/Mock_A01/4/4_Free_Tasting_Stalls.pdf"
 ],
 "Mock_A01/5/5_Delivery_Robot_With_a_Battery.pdf": [
-"f465b6232470f91cb94a26fde7a770bf8182b24b9a8b7a6737b429d5e6582289",
+"32c75e9f68c95e6e4240c3c52d5983213db3dc9151b6b68e918b18d4fda2cdf0",
 "student/Mock_A01/5/5_Delivery_Robot_With_a_Battery.pdf"
 ],
 "Mock_A01/6/6_Review_Rounds.pdf": [
@@ -6073,7 +6073,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A01/Mock_A01.pdf": [
-"4b28c559d5d69a79a0a9a016a733a5d8a72d632cbeaa22c3d66ce9bbe44d4deb",
+"260b5fad69e5e10f13a175951a7fcd28a79f14d38621e95047a630e57c330d34",
 "student/Mock_A01/Mock_A01.pdf"
 ],
 "Mock_A01/judge.bat": [
@@ -6081,7 +6081,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_A02/1/1_TwoColour_Can_Pyramid.pdf": [
-"97dbb1d7aa1c72981e1e872d5ff72f2a23e12b745f7294657934f2eababf793e",
+"0a751037c45d4e58d9e179d269b19d52e5e99c9a8b3703c312722897f9645632",
 "student/Mock_A02/1/1_TwoColour_Can_Pyramid.pdf"
 ],
 "Mock_A02/2/2_Boxes_Within_Boxes.pdf": [
@@ -6101,7 +6101,7 @@
 "student/Mock_A02/5/5_Skateboarding_on_the_Hillside.pdf"
 ],
 "Mock_A02/6/6_Black_and_White_Beads.pdf": [
-"8ccacce9ff9e57d6e50cd8b5f9f2d1a42697a1d6148178d0d027879f6f1dba0e",
+"eaac7a23a11ef82b8e2ced908c4a090b49175789436d260702ca263ff101dd4d",
 "student/Mock_A02/6/6_Black_and_White_Beads.pdf"
 ],
 "Mock_A02/Makefile": [
@@ -6109,7 +6109,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A02/Mock_A02.pdf": [
-"58582044767452c107fe130a000e47f1d515734083312c7e9df35e81d60aee24",
+"8339ee37a6065a8e485bd5181e79f227dbf768c50a3e1bcf936a25f08ba15cb3",
 "student/Mock_A02/Mock_A02.pdf"
 ],
 "Mock_A02/judge.bat": [
@@ -6133,7 +6133,7 @@
 "student/Mock_A03/4/4_Reassigning_Shifts.pdf"
 ],
 "Mock_A03/5/5_Diamond_Sprinklers.pdf": [
-"a474e222de8623167f9827c4a958564ae28f8a752e297a481fd6dbd65716701e",
+"f267591815406947f0f76b52039a7f6864f436c859f16fad73c589f67f1f043c",
 "student/Mock_A03/5/5_Diamond_Sprinklers.pdf"
 ],
 "Mock_A03/6/6_Dishes_That_Cool_Down.pdf": [
@@ -6145,7 +6145,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A03/Mock_A03.pdf": [
-"e972c5d465dd9ecb3bf5e0a530a72f389f77ae2354c516a26ca609a2e2110933",
+"44658960e0cf10fe98c1f2e47ba447950a60765cb33e830d7af0a626759569c0",
 "student/Mock_A03/Mock_A03.pdf"
 ],
 "Mock_A03/judge.bat": [
@@ -6157,11 +6157,11 @@
 "student/Mock_A04/1/1_Free_Stalls_Around_the_Market.pdf"
 ],
 "Mock_A04/2/2_The_Lava_Level.pdf": [
-"24cbd2128e1e3277fe7e60204a84820c008a0e0e1d4d718e1154b3eaf6c1d56f",
+"b42a1d2e0b6e6aa4bcbd97407f7834da77055c2597e1bfe46a7f395e670d72ef",
 "student/Mock_A04/2/2_The_Lava_Level.pdf"
 ],
 "Mock_A04/3/3_Placing_the_Health_Stations.pdf": [
-"5d5d5e9651e927132c0172305e09fe1d2a22a61b22de97f49bcfc46679f1c129",
+"01df3a7f2cf33ed7cb3201226b0f29abe6ebe0affbcbc39916b038dd08802774",
 "student/Mock_A04/3/3_Placing_the_Health_Stations.pdf"
 ],
 "Mock_A04/4/4_Three_Heirs.pdf": [
@@ -6169,7 +6169,7 @@
 "student/Mock_A04/4/4_Three_Heirs.pdf"
 ],
 "Mock_A04/5/5_Colourful_Districts.pdf": [
-"f54cc3a5104089d3b7fe6b1487fd96f76c8a428a4e3d3375db91ac034e39d931",
+"5021f2f8579fadfbe46d2bbcb0d985c26cef63dbb82a7490341a75b0bbfbef37",
 "student/Mock_A04/5/5_Colourful_Districts.pdf"
 ],
 "Mock_A04/6/6_The_Last_Seats.pdf": [
@@ -6181,7 +6181,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A04/Mock_A04.pdf": [
-"a4a7669aec40570e8cfd99665dd1d17250dc968d2bbeffc7aa659b91d25f4b1b",
+"9ca8401d36674d373864fb2869cb8250d4ed9eb4d474ba18c0353ff80cbb1f37",
 "student/Mock_A04/Mock_A04.pdf"
 ],
 "Mock_A04/judge.bat": [
@@ -6189,7 +6189,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_A05/1/1_Compressed_Strings.pdf": [
-"bec6a902f3d6b6f67306e50dbe75e39342a0be2ab54373e8bf88e46237a36db0",
+"22182748ac60255241c53eac6b3c19883d92f0ae61f140131f41dae78db59cf9",
 "student/Mock_A05/1/1_Compressed_Strings.pdf"
 ],
 "Mock_A05/2/2_Blown_Into_the_Traps.pdf": [
@@ -6205,11 +6205,11 @@
 "student/Mock_A05/4/4_Switching_Boat_Companies.pdf"
 ],
 "Mock_A05/5/5_Not_Too_Big_a_Team.pdf": [
-"bc44a1a7b9647d0fc32861b1fca3e25ffdb4d528deadb61eea0cc09d18838746",
+"e21fbef094a077ab06881dd001520e9d6d04f184d52fb363b557d607bf715ef4",
 "student/Mock_A05/5/5_Not_Too_Big_a_Team.pdf"
 ],
 "Mock_A05/6/6_Repair_Convoys.pdf": [
-"895e768048a1e20bd2a7826a77bba72e5791fe6289609ddee7f23d43e32bfd5a",
+"1b98fcbd6b87455ad0edb3485d238e5d1e35907ce7a4874c1a180a2d94e58a9d",
 "student/Mock_A05/6/6_Repair_Convoys.pdf"
 ],
 "Mock_A05/Makefile": [
@@ -6217,7 +6217,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A05/Mock_A05.pdf": [
-"b5da9e50fb8616e5f60be2a099257682e1542438ec757f9a618c5d53cc1b12a2",
+"ea7120503070dc93ecd472b8b06bd8095b18213f3e8a5d414af4da3f48da2dc1",
 "student/Mock_A05/Mock_A05.pdf"
 ],
 "Mock_A05/judge.bat": [
@@ -6269,7 +6269,7 @@
 "student/Mock_A07/2/2_A_Team_for_Three_Subjects.pdf"
 ],
 "Mock_A07/3/3_Signal_Towers.pdf": [
-"099534c2555b281a0d93c34aa0791924a28fb7038226b5ec917c45ab41bbbb9e",
+"ef3a90916301ade5aa6d0ea8743798f54b708cf81e410bc6f223508533203134",
 "student/Mock_A07/3/3_Signal_Towers.pdf"
 ],
 "Mock_A07/4/4_Robot_With_Few_Turns.pdf": [
@@ -6277,11 +6277,11 @@
 "student/Mock_A07/4/4_Robot_With_Few_Turns.pdf"
 ],
 "Mock_A07/5/5_Forgotten_Password.pdf": [
-"8e567163b2d5b2ec50ee5ba7211473485f002d24d601f49f8b9a3eb2537bc2db",
+"10954715db0de21ddea08e1095b9081d540859d50d22b1caa2fe262c52072a7f",
 "student/Mock_A07/5/5_Forgotten_Password.pdf"
 ],
 "Mock_A07/6/6_The_Marble_Prize_Board.pdf": [
-"667fdec5415e216085c86aadf68823c9c2aa4ca2592a48137282d8d7c8de6411",
+"4f46ba006a60d5d219022d61116cfc1583c81bb6118a01f2904c6eabef714fd5",
 "student/Mock_A07/6/6_The_Marble_Prize_Board.pdf"
 ],
 "Mock_A07/Makefile": [
@@ -6289,7 +6289,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A07/Mock_A07.pdf": [
-"eb83ca8018dcf372a87bae701c9e4848a53f8a7258786b4b88bb820d26d546ee",
+"e57a755888e65549890f23e32f108d1f13e2aa058017f92923f33a3b54b7275b",
 "student/Mock_A07/Mock_A07.pdf"
 ],
 "Mock_A07/judge.bat": [
@@ -6301,7 +6301,7 @@
 "student/Mock_A08/1/1_Pipe_Cutting_Shop.pdf"
 ],
 "Mock_A08/2/2_The_Apprentice_Mechanic.pdf": [
-"586350175d127808158970fc0c948b40fd2c063fc3a7ef227a83e54207377d7b",
+"21464a2f4672910c9f464ca51ee47f78ee4ad20eb5745ba39fa1a33f77501d8a",
 "student/Mock_A08/2/2_The_Apprentice_Mechanic.pdf"
 ],
 "Mock_A08/3/3_Discount_Coupons.pdf": [
@@ -6313,7 +6313,7 @@
 "student/Mock_A08/4/4_One_Extra_Cable_Car.pdf"
 ],
 "Mock_A08/5/5_The_FourStation_Rally.pdf": [
-"2b6103de3902c3f38d5a4d39b344f7f1db7c7fba0a21aa384ea9ca6b4ae46acf",
+"a742b9465f3b7a10017b00fc8fc44ae4a6fb4b6e3dd078344481775b3ff3919a",
 "student/Mock_A08/5/5_The_FourStation_Rally.pdf"
 ],
 "Mock_A08/6/6_OneWay_Bike_Lanes.pdf": [
@@ -6325,7 +6325,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A08/Mock_A08.pdf": [
-"3a783226f2f04650e37a10fbb6a5a51d2177d7e7937fe913aa929652fa5d3380",
+"e34b0c3b70fc7cff9c078e402e5cdaea527be2290e52e8b1a1d6a765e4d259e2",
 "student/Mock_A08/Mock_A08.pdf"
 ],
 "Mock_A08/judge.bat": [
@@ -6377,11 +6377,11 @@
 "student/Mock_A10/2/2_Mountain_Descent_With_One_Long_Jump.pdf"
 ],
 "Mock_A10/3/3_Every_Kth_Day_Free.pdf": [
-"cb7eb4cf91032542d7fde29028e398594c7a01616b747abf97a30a8cfea1678b",
+"ec453c5714e2e59d5006dbf52d3e58d4038618eb8e8414502be8dd0d2350bea2",
 "student/Mock_A10/3/3_Every_Kth_Day_Free.pdf"
 ],
 "Mock_A10/4/4_Course_Plan.pdf": [
-"908f74da3258c1a577cf54e52633fdb64624d4c1383c525f740c4d68f26576cd",
+"7341c1aa88aa591d55cd4fb0abc94266f65d10d12230a8d9dad071e3605de2d3",
 "student/Mock_A10/4/4_Course_Plan.pdf"
 ],
 "Mock_A10/5/5_Drawing_From_the_Pile.pdf": [
@@ -6397,7 +6397,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A10/Mock_A10.pdf": [
-"2439b579fb52827a59fda16e8dd676b3dba5192f884b60b9e1bf0e73c6c3ff73",
+"05f497550b3d2211291acae0523215dad05c8898a5e4a889139b2eff12c67969",
 "student/Mock_A10/Mock_A10.pdf"
 ],
 "Mock_A10/judge.bat": [
@@ -6409,7 +6409,7 @@
 "student/Mock_A11/1/1_Seedlings_From_Three_Nurseries.pdf"
 ],
 "Mock_A11/2/2_Village_Land_Claims.pdf": [
-"2ff34dab70e32e2a0102eb516090608d493bb0d4b306a0fb8532e0c8d4359a72",
+"814c6219d6294dd34830302d7651f06d7a14cd6580ab20813954c25ec24e4435",
 "student/Mock_A11/2/2_Village_Land_Claims.pdf"
 ],
 "Mock_A11/3/3_Choosing_Committees.pdf": [
@@ -6433,7 +6433,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A11/Mock_A11.pdf": [
-"ffa1318f88ff7f03ee557a881d38cf86f8d4fe8369ecb0a5b6e5024bc701788c",
+"ad16ee534c48bd4cf07a63aa7e28cf9a768daef76351d22d50dc94977a086340",
 "student/Mock_A11/Mock_A11.pdf"
 ],
 "Mock_A11/judge.bat": [
@@ -6453,7 +6453,7 @@
 "student/Mock_A12/3/3_Sports_Day_Photo_Line.pdf"
 ],
 "Mock_A12/4/4_Walks_of_Exact_Length.pdf": [
-"672ce33db81daea1b65eaf781f76d93a736a3f1c8c2e85840a85ebda2795f1ff",
+"68382daf9080c5034905b3248fd64438e8ed6594f8920d1eecc712f29b3b1bf6",
 "student/Mock_A12/4/4_Walks_of_Exact_Length.pdf"
 ],
 "Mock_A12/5/5_Cutting_the_Pearl_Necklace.pdf": [
@@ -6469,7 +6469,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_A12/Mock_A12.pdf": [
-"fc77641d41d726811f9354f99e90a60b2615e5d41f20b2f7772e52acad9d4e71",
+"5d1b81c0db2da29b4d157d9a14183f384a4910dbddcda1422786e490b42ec903",
 "student/Mock_A12/Mock_A12.pdf"
 ],
 "Mock_A12/judge.bat": [
@@ -6477,7 +6477,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B01/1/1_Trimming_the_Hedge.pdf": [
-"c57d8341fdc569adb7f8e80b6d48927b3d8038b1921fb5d42c510dcc20fab0c5",
+"cd72e49a16384f6d9c953968c80415a961de7880821a4cc70a4e1e0d497c1889",
 "student/Mock_B01/1/1_Trimming_the_Hedge.pdf"
 ],
 "Mock_B01/2/2_SingleFile_Shuttle.pdf": [
@@ -6485,7 +6485,7 @@
 "student/Mock_B01/2/2_SingleFile_Shuttle.pdf"
 ],
 "Mock_B01/3/3_Cables_Across_Companies.pdf": [
-"549d1afac57bf39a7bc60198ef88652d8956a956ae4b6a439802fe5e8d6e1000",
+"e803943ff10f46b2695f4e06c9d8550149d754e4190d6f903e79a80e4f930476",
 "student/Mock_B01/3/3_Cables_Across_Companies.pdf"
 ],
 "Mock_B01/4/4_Two_Trips_of_the_School_Van.pdf": [
@@ -6505,7 +6505,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B01/Mock_B01.pdf": [
-"613d0667979986380b9c8d43f1d2b57ef249cf77ee6d659fbee98c44f5f0ef4e",
+"90aa85511dd94a4e1de81aaafb7fa6ec438e011a9cdc3380b51b9e677d87ffe5",
 "student/Mock_B01/Mock_B01.pdf"
 ],
 "Mock_B01/judge.bat": [
@@ -6513,7 +6513,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B02/1/1_Star_Flares.pdf": [
-"891fa614f46f60194e7bc5ec4aadf81bb265310855dd6e2068d314da8b54a452",
+"07b8c09b5b62405695a2ff77c08197cf31252be8cf4fe799601b1c4cdcd56738",
 "student/Mock_B02/1/1_Star_Flares.pdf"
 ],
 "Mock_B02/2/2_Crossword_Fill.pdf": [
@@ -6521,19 +6521,19 @@
 "student/Mock_B02/2/2_Crossword_Fill.pdf"
 ],
 "Mock_B02/3/3_Skyline_From_the_Corner.pdf": [
-"93f7761ee2b4c4ffce550eb85c494e9ea865188c42bc350b6bcf2bfc351982c8",
+"f86b40b599aae79d36f718477425cd47a4733bf68553d3d8486fc0ab82731bfa",
 "student/Mock_B02/3/3_Skyline_From_the_Corner.pdf"
 ],
 "Mock_B02/4/4_Exactly_K_Branches.pdf": [
-"819b78f53e983733bbcdda06cd0d6030877b6615386bedab0d54fed3fbe30c8a",
+"795c952b7b7c4d184b59eac666da8214b6aeafddf89b2aae4f83ded5ec306780",
 "student/Mock_B02/4/4_Exactly_K_Branches.pdf"
 ],
 "Mock_B02/5/5_Sealed_Combo_of_the_Handmade_Deck.pdf": [
-"dd50fec3370b76b7a8dee33092ebb5291ce275a4b3f7db613ff65d614004bafa",
+"787e546c487d3db4e4c53acb809cd4e1860c71c627905cf03a4dc618d54c6386",
 "student/Mock_B02/5/5_Sealed_Combo_of_the_Handmade_Deck.pdf"
 ],
 "Mock_B02/6/6_The_Longest_Ride.pdf": [
-"08ac210813a6a35bf740f3cff469b5cf719ffb7a3d5e9c7178facbe8f05edf3d",
+"1bda5489475f2413f905f6ce58ebc71caba33651b2684ac4c99500a994c6820d",
 "student/Mock_B02/6/6_The_Longest_Ride.pdf"
 ],
 "Mock_B02/Makefile": [
@@ -6541,7 +6541,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B02/Mock_B02.pdf": [
-"cbf7255cf9094544cb7d95db344b998cd5d29f9d047493ab42874a3e5173d3f1",
+"85221f60449611878357caa798f4e6d4449caa971bbf7073ac957a5f664d5127",
 "student/Mock_B02/Mock_B02.pdf"
 ],
 "Mock_B02/judge.bat": [
@@ -6553,15 +6553,15 @@
 "student/Mock_B03/1/1_Gallery_Arrangement_Number.pdf"
 ],
 "Mock_B03/2/2_Queen_of_the_Rink_Brakes_Sold_Separately.pdf": [
-"e6bdf2f16bb21db5cc856d432fb2cdf7769240cf04eb3033baefb45d6295ca3e",
+"2a6288518fd5d520589c7e01a95b3ad999add7c93fdd42be8e5d9befad383bfe",
 "student/Mock_B03/2/2_Queen_of_the_Rink_Brakes_Sold_Separately.pdf"
 ],
 "Mock_B03/3/3_One_Road_Past_Everyone.pdf": [
-"3c6bd4555fdc899ca429c631c7fb950afe98d5cbdd7d2ca9a886d3ce5b21013a",
+"79db75c8d4b1a9c87d580132f37b9ebf20f991266d44b56f17899721d02f7228",
 "student/Mock_B03/3/3_One_Road_Past_Everyone.pdf"
 ],
 "Mock_B03/4/4_Splitting_the_Kingdom.pdf": [
-"64301a5001000b7e7f973cb48904375843a7e6fe3a2b488fac9a1dd65b8f994d",
+"27c16dbdf506667700b7d65e434f5febcfa5237777f7abb0d2faf4cbf9afa43b",
 "student/Mock_B03/4/4_Splitting_the_Kingdom.pdf"
 ],
 "Mock_B03/5/5_Up_and_Down_Photo_Plan.pdf": [
@@ -6569,7 +6569,7 @@
 "student/Mock_B03/5/5_Up_and_Down_Photo_Plan.pdf"
 ],
 "Mock_B03/6/6_Four_Badges.pdf": [
-"f5217f232ab99c7862c8e87474d07ee9956cc7edc3767e172135bda83c79fc70",
+"8c15ed2470c31f72a10e07d9d5f9f213720af50b0c7bd41be6a9b79d0c58a475",
 "student/Mock_B03/6/6_Four_Badges.pdf"
 ],
 "Mock_B03/Makefile": [
@@ -6577,7 +6577,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B03/Mock_B03.pdf": [
-"c2b6eccc2dd4c0431fb398dcd463defe8b93b8091db6d2c6ac4791416d597747",
+"1928aca5fb0cca17d93a1ab90da05e1b6a5ec9e51a56c20c40c5d48d96473dc5",
 "student/Mock_B03/Mock_B03.pdf"
 ],
 "Mock_B03/judge.bat": [
@@ -6585,7 +6585,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B04/1/1_Rolling_Block.pdf": [
-"c7b50e1e48d87bb5b2cbdd0c8bc8ae9015471be702672baf7a45b725999246f8",
+"28b5614d2b146aa3c32c902014aa5c62964ac00440d68526bcb146645a1d9e64",
 "student/Mock_B04/1/1_Rolling_Block.pdf"
 ],
 "Mock_B04/2/2_Sharing_the_Song.pdf": [
@@ -6593,19 +6593,19 @@
 "student/Mock_B04/2/2_Sharing_the_Song.pdf"
 ],
 "Mock_B04/3/3_Lamps_Around_the_Lake.pdf": [
-"a314ee8c0bd4708a37d5c20a8bda2a87de2777bcb9cb75f8acc33a50b2e58407",
+"b8c3c9a1a4035a995373a96614054bddf14d5f5c67455339f0ce14be53cd102a",
 "student/Mock_B04/3/3_Lamps_Around_the_Lake.pdf"
 ],
 "Mock_B04/4/4_Delivery_Drone.pdf": [
-"2059ee9b6a81c492dc15d2a30ee20701b6e8cf6f9d04467a83635f0665b62434",
+"453617b47d7b9b202a2b0e42ba492bc1c0dd521f39d43cb7cfec31a463e4d2e3",
 "student/Mock_B04/4/4_Delivery_Drone.pdf"
 ],
 "Mock_B04/5/5_Aquarium_Temperatures.pdf": [
-"70d518804f5e0743816b748276a3c3be6c33505481248d59705861505019b0a9",
+"1c0744d035a89020d881c9277d13969b979abdd44fdbbfdb6f65dbc61c192045",
 "student/Mock_B04/5/5_Aquarium_Temperatures.pdf"
 ],
 "Mock_B04/6/6_Fireball_Sage_of_Nine_Thousand_Deaths.pdf": [
-"dfc25d8c2276371f235ebf114fc21daa2af7b96bdb7aa27d068ea99b59a4c51f",
+"1d364f3f2b9a59c91ad08b36e6810f1236c21ec2aca5e961edf949eb205a619e",
 "student/Mock_B04/6/6_Fireball_Sage_of_Nine_Thousand_Deaths.pdf"
 ],
 "Mock_B04/Makefile": [
@@ -6613,7 +6613,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B04/Mock_B04.pdf": [
-"232bbb7f10dfdb7430ee7893faf1f615bc71c76c18658bb414397718641d47d2",
+"9f47be6d8bedd47e98689707c70de9b80486f2210e510de693cbb7a76a38427b",
 "student/Mock_B04/Mock_B04.pdf"
 ],
 "Mock_B04/judge.bat": [
@@ -6621,7 +6621,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B05/1/1_The_AI_Swore_There_Was_Only_One_Answer.pdf": [
-"d10ed4e1d23c63b2d95ab549ce7e3a7da3705cd6cac85dd48ca53b6f3f1e7ddc",
+"2e5926bd6229c398859de0b1d64e734d072e053c15ed96f9457cd3a6ed321cde",
 "student/Mock_B05/1/1_The_AI_Swore_There_Was_Only_One_Answer.pdf"
 ],
 "Mock_B05/2/2_Auditors_Ledger.pdf": [
@@ -6629,11 +6629,11 @@
 "student/Mock_B05/2/2_Auditors_Ledger.pdf"
 ],
 "Mock_B05/3/3_Growing_Network.pdf": [
-"8e838ef583ec731b3a52022c091bb48c4e3fcf304133e7e3de44e881eb0ed827",
+"93cf4725ca770a10e2199be55a9a62b16b2cffac8216903b7281658ed0959a03",
 "student/Mock_B05/3/3_Growing_Network.pdf"
 ],
 "Mock_B05/4/4_Radio_Station_Drill.pdf": [
-"ac7109c7e50636d3867775784ce3290213276558784c446b51855120eeb15a01",
+"a03a9849db38b2c6ab399cbcc730ff5212f3b21536335b273e4c4f6cac662bbe",
 "student/Mock_B05/4/4_Radio_Station_Drill.pdf"
 ],
 "Mock_B05/5/5_The_Leader_Screen.pdf": [
@@ -6641,7 +6641,7 @@
 "student/Mock_B05/5/5_The_Leader_Screen.pdf"
 ],
 "Mock_B05/6/6_Stage_Backdrops.pdf": [
-"76967a780c9ac3ff7a0badd12662974d739a15d16b851f4fd5ea7acc20370422",
+"dfd9eaf1f1d452b194734ca716e04a089a40c3cda1927940e2172c3a9f06e381",
 "student/Mock_B05/6/6_Stage_Backdrops.pdf"
 ],
 "Mock_B05/Makefile": [
@@ -6649,7 +6649,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B05/Mock_B05.pdf": [
-"b4dbca7a7b4a62dc9f91cdc888d6dd5e38576f07ca1a865a06a5f50936d21ba2",
+"dc7cf3530109c9ceebedbc86a442efaaf3b2043056c4be2cee68df285f6ad386",
 "student/Mock_B05/Mock_B05.pdf"
 ],
 "Mock_B05/judge.bat": [
@@ -6657,11 +6657,11 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B06/1/1_Nearest_Shop_With_Updates.pdf": [
-"39cb0e850c511790444479ad5d506266377f0aaeb2c724888cde2d29cc228cc9",
+"cb4a1134a0dbcccb68fc4773733499b563063bb1eec6de9e1ed4128254a4fb01",
 "student/Mock_B06/1/1_Nearest_Shop_With_Updates.pdf"
 ],
 "Mock_B06/2/2_Moving_the_Parked_Cars.pdf": [
-"fdb8be7b1a6e87d49c2e0c94eb43732c33aa06ecb7f89bea6632cdbdfeee5eda",
+"e0e949697d2c058ccc53d1aaeebd819d585c5fdfe75310dd38f85ced24e7e560",
 "student/Mock_B06/2/2_Moving_the_Parked_Cars.pdf"
 ],
 "Mock_B06/3/3_Relief_Truck.pdf": [
@@ -6685,7 +6685,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B06/Mock_B06.pdf": [
-"02fd1c20e84afa0de724386bf6b5f9fff568aefacad1a9076551770659c59ad6",
+"0c1d01ff7715b867beca5566b728f32895f9fb9c0cd6b6cd1902527b6e14e031",
 "student/Mock_B06/Mock_B06.pdf"
 ],
 "Mock_B06/judge.bat": [
@@ -6693,7 +6693,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B07/1/1_Weighted_Zigzag.pdf": [
-"70ddf955a6776b488f20f9041e10183bbc4d9d9992e27bea014e9b16e5404fe3",
+"e1f5446b8fb5a70c5c1669c38c2200d898a152a862f885fd2e9fc07ec2c83dfc",
 "student/Mock_B07/1/1_Weighted_Zigzag.pdf"
 ],
 "Mock_B07/2/2_Parcel_to_the_Capital.pdf": [
@@ -6701,7 +6701,7 @@
 "student/Mock_B07/2/2_Parcel_to_the_Capital.pdf"
 ],
 "Mock_B07/3/3_Hills_in_View.pdf": [
-"d937778329b70a02e57fb87596c301a3c5afcc7e98f17cdf01a27ed1add42144",
+"f66dd0d43f22bc2ae61f893bf002e06c679d5ba9f6e2a8727e0757793a772c37",
 "student/Mock_B07/3/3_Hills_in_View.pdf"
 ],
 "Mock_B07/4/4_Balanced_Districts.pdf": [
@@ -6709,11 +6709,11 @@
 "student/Mock_B07/4/4_Balanced_Districts.pdf"
 ],
 "Mock_B07/5/5_The_Unchosen_of_the_Campsite.pdf": [
-"6f7ec3cd1d3320117b45d6036749272a02ebc768261fded39d7b8905c1e9b6ef",
+"0250bcd12c67db4cbef879ba16196435957eeaeaad219587a98bfd2750f58af5",
 "student/Mock_B07/5/5_The_Unchosen_of_the_Campsite.pdf"
 ],
 "Mock_B07/6/6_Introductions_Before_Moving_Out.pdf": [
-"f95176c16e44c7863a11b68811ba7756d39924594b70c5d5004d50029e1e5937",
+"1b9272dfd6502eb1767eec403f3ac4ab2b895d8ae157720687ea4589c3624dca",
 "student/Mock_B07/6/6_Introductions_Before_Moving_Out.pdf"
 ],
 "Mock_B07/Makefile": [
@@ -6721,7 +6721,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B07/Mock_B07.pdf": [
-"01633db624dd0b5cd70ee75169ef81fabf6e1fa9b7a6c146f7fb8d68db7adbe3",
+"dbbf7cc67132e02853beceff87f7c3af5bbbb4dee630f9111261f3f0fe357da9",
 "student/Mock_B07/Mock_B07.pdf"
 ],
 "Mock_B07/judge.bat": [
@@ -6729,7 +6729,7 @@
 "student/set_files/judge.bat"
 ],
 "Mock_B08/1/1_Sports_Day_Colours.pdf": [
-"b2e3b9ad3e4dd6ffe059cb760063a30be265dafb24e4aed9ff546f9dcfc56018",
+"2be5f9eddf5f86c630045cdace4af6bf1f69d20645f2bfeda6661998f4316664",
 "student/Mock_B08/1/1_Sports_Day_Colours.pdf"
 ],
 "Mock_B08/2/2_TeaPicking_Robots.pdf": [
@@ -6745,7 +6745,7 @@
 "student/Mock_B08/4/4_The_Cursed_Tickets_of_the_Theme_Park.pdf"
 ],
 "Mock_B08/5/5_Leaky_Bucket_Line.pdf": [
-"ada9b5d6534369bef0376306c1af4617ddd65013cbb6f95b3c088f11ab01d94f",
+"84edb7c99e42d032bd2aba71d9f6d28cc1fcf88b115c77b80afd518a117fc63a",
 "student/Mock_B08/5/5_Leaky_Bucket_Line.pdf"
 ],
 "Mock_B08/6/6_Member_Codes.pdf": [
@@ -6757,7 +6757,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B08/Mock_B08.pdf": [
-"1ff8d1ad7ab62d568577492bc8191493fae2ecbf37f671d52bcd7009a782788a",
+"80f93daaa66360a56238e956b55e73d333d7c1759ed2014147fd018b5defea5e",
 "student/Mock_B08/Mock_B08.pdf"
 ],
 "Mock_B08/judge.bat": [
