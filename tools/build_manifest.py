@@ -187,8 +187,8 @@ def bundles(pairs, files, write):
 MOVES = os.path.join(REPO, "tools", "moves")
 RENAMED = {                         # old English title -> new title, if a problem is renamed between releases
     # 7.3 story pass (C2_MOCK_SRC plans/STORY_ALL.md): technique words out of titles, chuuni titles in Track B
-    "Two Stacks of Boxes": "Two Piles by the Conveyor",                         # A2/4
-    "Every Window Has Variety": "Variety in Every Snack Pack",                  # A6/3
+    'Two Stacks of Boxes': 'Two Piles of Textbooks',                         # A2/4 (round 2: was 'Two Piles by the Conveyor')
+    'Every Window Has Variety': 'Mixed-Flavour Snack Packs',                  # A6/3 (round 2: was 'Variety in Every Snack Pack')
     "One Card to Fix": "Sealed Combo of the Handmade Deck",                     # B2/5
     "Ice Rink With Brakes": "Queen of the Rink, Brakes Sold Separately",        # B3/2
     "Fireballs and Demons": "Fireball Sage of Nine Thousand Deaths",            # B4/6
@@ -196,6 +196,72 @@ RENAMED = {                         # old English title -> new title, if a probl
     "Vanishing Card Pairs": "Seal of the Twin Cards",                           # B6/5
     "Camp Tents": "The Unchosen of the Campsite",                               # B7/5
     "Zone Passes": "The Cursed Tickets of the Theme Park",                      # B8/4
+    # C2 review round 2 (2026-11-30, REVIEW_ROUND2_APPLY.md): new stories and titles
+    'Ramping Up Production': 'Yarn Keychains',    # A01/2
+    'Tunnels of the Gem Mine': 'The Gem Mine Campaign',    # A01/3
+    'Free Tasting Stalls': 'Free Tasting Booths',    # A01/4
+    'Delivery Robot With a Battery': 'Please Take This',    # A01/5
+    'Review Rounds': 'Voting on Lunch Spots',    # A01/6
+    'Rescheduling the Take-offs': 'The Flight Home',    # A02/3
+    'Two Piles by the Conveyor': 'Two Piles of Textbooks',    # A02/4
+    'Skateboarding on the Hillside': 'Skateboarding Live',    # A02/5
+    'Reassigning Shifts': 'Who Chipped the Sword?',    # A03/1
+    'Balloon Pumps': 'The Valentine Balloon Booth',    # A03/2
+    'Spare Drone Batteries': 'Power Banks at the DnD Table',    # A03/3
+    'Ruler With Few Marks': 'Minimal Rulers',    # A03/4
+    'Diamond Sprinklers': 'The Wettest Spot in Line',    # A03/5
+    'Dishes That Cool Down': 'The Cooking Exam',    # A03/6
+    'Free Stalls Around the Market': 'Side-by-Side Stalls',    # A04/2
+    'Placing the Health Stations': 'The Mini-Marathon First-Aid Point',    # A04/3
+    'Three Heirs': 'Splitting the Prize',    # A04/4
+    'Colourful Districts': 'The Door One Shade Off',    # A04/5
+    'The Last Seats': 'The Shuttle After the Concert',    # A04/6
+    'Blown Into the Traps': "The Dark Lord's Wind Spell",    # A05/1
+    'Compressed Strings': 'The File Nobody Edited',    # A05/2
+    'Repeated Chant': 'How Many Times?',    # A05/3
+    'Switching Boat Companies': 'Boat Hopping to the Floating Market',    # A05/4
+    'Not Too Big a Team': 'Bubble Tea for Teammates',    # A05/5
+    'Repair Convoys': 'Whose Road Gets Fixed First',    # A05/6
+    'The Floor-Mopping Robot': 'The Mopping Slime',    # A06/1
+    'Allergy-Free Menu': 'Steak, No Veggies',    # A06/2
+    'Variety in Every Snack Pack': 'Mixed-Flavour Snack Packs',    # A06/3
+    'Keyword Highlighter': "Pet's Summary Sheets",    # A06/4
+    'Fighting Through to the Boss': 'Healing Just One',    # A06/5
+    'Festival Shows': 'The Band at the New Year Fair',    # A06/6
+    'The Marble Prize Board': 'The Prophecy Cups',    # A07/1
+    'Robot Stop Log': 'Candy by the DM Screen',    # A07/2
+    'A Team for Three Subjects': 'Passing Answers Along',    # A07/3
+    'Signal Towers': 'Wi-Fi by the Staff Room',    # A07/4
+    'Robot With Few Turns': 'That Glass of Pink Milk',    # A07/5
+    'The Apprentice Mechanic': "The Dark Lord's Apprenticeship",    # A08/1
+    'Pipe Cutting Shop': 'The Shoe Rack Outside Class',    # A08/2
+    'Discount Coupons': 'A Birthday Gift for Pet',    # A08/3
+    'One Extra Cable Car': 'The Extra Songthaew',    # A08/4
+    'The Four-Station Rally': 'The Bug Hunt Rally',    # A08/5
+    'One-Way Bike Lanes': 'The Weekend Ride',    # A08/6
+    'On the Edge': "The Goddess's Game",    # A09/1
+    'Parking Lot Logs': "The Guard's Logbook",    # A09/2
+    'Wages and Homework': 'Part-Time at the Bubble Tea Shop',    # A09/3
+    'Robots Into Order': 'Line Up Before the Anthem',    # A09/4
+    'The Shelf Beside the Kiln': "Cups for Teachers' Day",    # A09/6
+    'Course Plan': "The Dark Lord's Skill Tree",    # A10/1
+    'Keyboard Slips': 'A Message for Nat',    # A10/2
+    'Mountain Descent With One Long Jump': 'The Mountain Descent Campaign',    # A10/3
+    'Every K-th Day Free': 'The Pool Pass',    # A10/4
+    'Drawing From the Pile': 'Cards in a Free Period',    # A10/5
+    'Cards There and Back': 'The Signed Card',    # A10/6
+    'Village Land Claims': 'Drawing Borders After the Truce',    # A11/1
+    'Seedlings From Three Nurseries': 'The Herb Garden Before Graduation',    # A11/2
+    'Choosing Committees': 'The Class Committee',    # A11/3
+    'Fixing a Message': 'Asking About the Second Concert',    # A11/4
+    'Spreadsheet With Loops': "The Blue Team's Budget",    # A11/5
+    'Lanterns Along the Canal': 'The Brightest Lantern',    # A11/6
+    'Lucky Wheels': 'The Last Wheel',    # A12/1
+    'Mango or Longan': "Kee's Family Orchard",    # A12/2
+    'Sports Day Photo Line': 'The Last Sports Day Photo',    # A12/3
+    'Walks of Exact Length': 'One Last Walk Around School',    # A12/4
+    'Cutting the Pearl Necklace': 'Pearl Bracelets Before the Farewell',    # A12/5
+    'Print Shop': 'The Friendship Books',    # A12/6
 }
 
 

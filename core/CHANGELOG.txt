@@ -1,10 +1,18 @@
 POSN Practice Judge - changes
 
-7.4.1  ปรับถ้อยคำโจทย์ตามที่ครูตรวจ: ชื่อ คำศัพท์ และการจัดบรรทัด (โจทย์ ตัวอย่าง และ test ไม่เปลี่ยน)
-     - Statements updated after the teacher's review: character and party names, terms (string, คอลัมน์,
-       แชท, set, CEO, ...), clearer wording in some input sections ("บรรทัดที่ i"), a short story opening
-       on A05/4, and better Thai line breaking in the PDFs.
-     - Problems, limits, sample data and tests are unchanged; no PDF has a new name.
+7.5.0  เนื้อเรื่องใหม่และถ้อยคำชัดขึ้นใน Track A · โจทย์ 65 ข้อมีชื่อใหม่ · ข้อจอมมารเป็นข้อ 1 ของทุกชุด Track A
+     - โจทย์ Track A ทุกข้อมีเนื้อเรื่องใหม่หรือถ้อยคำที่ชัดขึ้น ตัวโจทย์ ขอบเขต ตัวอย่าง และชุดทดสอบไม่เปลี่ยน
+       New stories and clearer wording in the Track A statements: character and party names, terms (string,
+       คอลัมน์, แชท, set, CEO, ...), input sections ("บรรทัดที่ i"), and better Thai line breaking in the PDFs.
+       Problems, limits, samples and tests are unchanged.
+     - โจทย์ 65 ข้อใน Track A มีชื่อใหม่ ไฟล์ PDF ของข้อนั้นจึงมีชื่อใหม่ ไฟล์โค้ดของคุณไม่หาย
+       65 Track A problems have a new title, so their PDF has a new name. Your code is kept.
+     - ในทุกชุดของ Track A ข้อจอมมารย้ายมาเป็นข้อ 1 ข้ออื่นในชุดจึงเลื่อนหมายเลข (26 ข้อเปลี่ยนหมายเลข)
+       เมื่อสั่งตรวจครั้งถัดไป ไฟล์โค้ดของคุณจะย้ายตามโจทย์ไปเองโดยอัตโนมัติ และ judge จะแสดงรายการที่ย้ายหนึ่งครั้ง
+       คะแนนที่เคยได้ยังอยู่กับโจทย์ข้อเดิม
+       In every Track A set the Dark Lord problem is now problem 1, so other problems of the set change
+       number (26 problems change number). On your next judge run your code moves with its problem
+       automatically, and the judge prints the moves once. Your scores stay with their problems.
 
 7.4  ส่งผลตรวจให้ครูและห้อง Discord ของตัวเอง (ล็อกอินครั้งเดียวด้วยรหัสจากครู)
      - Reports to your teacher: the first time you judge, the judge asks for your student code (<name>-XXXX)
