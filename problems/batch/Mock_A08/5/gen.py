@@ -1,9 +1,10 @@
-# Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-import os, random
+# Writes tests/NN.in for this problem. Samples first (01..04), then hidden tests.
+# Integers only (big tests are rebuilt on students' machines and checked by SHA-256).
+import heapq, os, random
 
-random.seed(70805)
+random.seed(510517)
 rnd = random.random
-MAXC = 1000000          # N * M
+MAXN, MAXA, MAXX = 200000, 10 ** 9, 10 ** 15
 tests = []
 
 
@@ -11,234 +12,131 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(g):
-    g = [row.decode() if isinstance(row, bytearray) else row for row in g]
-    n, m = len(g), len(g[0])
-    assert 1 <= n and 1 <= m and n * m <= MAXC
-    for row in g:
-        assert len(row) == m and set(row) <= set(".#ABCD")
-    tests.append("%d %d\n%s\n" % (n, m, "\n".join(g)))
+def best(a, k):
+    """best score with level k (same rule as sol.cpp): deepest card L, leave the k - 1 most negative above it"""
+    h, left, pre, ans = [], 0, 0, 0
+    for x in a:
+        pre += x
+        if pre - left > ans:
+            ans = pre - left
+        if x < 0 and k > 1:
+            heapq.heappush(h, -x)
+            left += x
+            if len(h) > k - 1:
+                left += heapq.heappop(h)
+    return ans
 
 
-def walls(n, m, mode):
-    """n x m grid of bytearrays; mode = number of random bit masks ANDed (wall share 1/2^mode), 0 = no walls"""
-    g = []
-    for _ in range(n):
-        if mode == 0:
-            g.append(bytearray(b"." * m))
-            continue
-        x = random.getrandbits(m)
-        for _ in range(mode - 1):
-            x &= random.getrandbits(m)
-        s = format(x, "0%db" % m)[-m:] if m > 0 else ""
-        g.append(bytearray(s.translate(str.maketrans("01", ".#")).encode()))
-    return g
+def add(a, x):
+    n = len(a)
+    assert 1 <= n <= MAXN and 1 <= x <= MAXX
+    assert all(-MAXA <= v <= MAXA for v in a)
+    tests.append(f"{n} {x}\n" + " ".join(map(str, a)) + "\n")
 
 
-def put(g, ch, cnt, r0=0, r1=None, c0=0, c1=None, over=b"."):
-    """put `cnt` stations `ch` on random cells of the rectangle that hold a character in `over`"""
-    n, m = len(g), len(g[0])
-    r1 = n - 1 if r1 is None else r1
-    c1 = m - 1 if c1 is None else c1
-    tries = 0
-    while cnt > 0 and tries < 50 * (cnt + 10):
-        tries += 1
-        r, c = ri(r0, r1), ri(c0, c1)
-        if g[r][c] in over:
-            g[r][c] = ord(ch)
-            cnt -= 1
+def add_k(a, k0):
+    """X chosen so that the answer is k0 (or the start of the flat part of best() that ends at k0)"""
+    add(a, best(a, k0))
 
 
-def box(g, r0, r1, c0, c1):
-    """walls on the border of the rectangle (rows r0..r1, cols c0..c1)"""
-    for c in range(c0, c1 + 1):
-        g[r0][c] = g[r1][c] = ord("#")
-    for r in range(r0, r1 + 1):
-        g[r][c0] = g[r][c1] = ord("#")
+def add_all(a, extra=0):
+    """X = the sum of all positive cards (+ extra)"""
+    add(a, max(1, sum(v for v in a if v > 0) + extra))
 
 
-def clear(g, r0, r1, c0, c1):
-    for r in range(r0, r1 + 1):
-        for c in range(c0, c1 + 1):
-            g[r][c] = ord(".")
+def uniform(n, lo, hi):
+    return [ri(lo, hi) for _ in range(n)]
 
 
-def snake(n, m, gapw=1):
-    """corridors on even rows; each odd row is a wall with one gap, alternating right and left"""
-    g = walls(n, m, 0)
-    for r in range(1, n, 2):
-        g[r] = bytearray(b"#" * m)
-        side = (r // 2) % 2
-        for k in range(gapw):
-            g[r][m - 1 - k if side == 0 else k] = ord(".")
-    return g
+def dig(n, small, big, gap):
+    """long runs of small negative cards with a big positive card after each run"""
+    a = []
+    while len(a) < n:
+        run = ri(gap // 2, gap)
+        a.extend(-ri(1, small) for _ in range(run))
+        a.append(ri(big // 2, big))
+    return a[:n]
 
 
-def rand_small(n, m, wall, lt):
-    g = []
-    for _ in range(n):
-        row = ""
-        for _ in range(m):
-            x = rnd()
-            row += "#" if x < wall else ("ABCD"[int(rnd() * 4)] if x < wall + lt else ".")
-        g.append(row)
-    return g
+def walls(n, gap):
+    """very bad cards (must be left behind) mixed with mild cards and some big ones"""
+    a = []
+    for i in range(n):
+        r = rnd()
+        if r < 0.3:
+            a.append(-ri(MAXA - 1000, MAXA))
+        elif r < 0.7:
+            a.append(ri(-1000, 1000))
+        elif i % gap == 0:
+            a.append(ri(MAXA // 2, MAXA))
+        else:
+            a.append(-ri(1, 10 ** 6))
+    return a
 
 
 # samples
-add(["A..#..C", ".#B#.#.", ".#..#B.", "D...A..", "..C#..D"])
-add(["A.B#C.", "...#..", "D.##.D"])
-add(["BDA..CB.ADCA"])
-add(["..C#A....", ".#.#.##B.", "B#D..#.#.", ".##.#C..#", "A..#..#D.", ".C...B..."])
-add(["AB", "DC"])
+add([-4, -4, 5, 7, -3, -4, 4], 12)
+add([3, -2, 4, -7, 2], 10)
+add([-17, 17, 5, -22, 22, -21, 5, -15, 20, 8], 70)
+add([2, 3, -1, -10, 8, 1], 5)
 
 # hidden: small (brute checks these)
-add(["A"])
-add(["ABCD"])
-add(["D", "C", "B", "A"])
-add(["A#BCD"])
-add(rand_small(8, 9, 0.2, 0.3))
-add(rand_small(12, 15, 0.3, 0.15))
-add(rand_small(30, 30, 0.25, 0.05))
-add(rand_small(1, 200, 0.0, 0.08))
-add(rand_small(40, 50, 0.35, 0.03))
+add([MAXA], MAXA)
+add([-5], 1)
+add([0] * 9, 1)
+add([-1] * 11 + [MAXA], MAXA)                          # answer N
+add([-1] * 11 + [MAXA], MAXA - 1)
+add(uniform(12, -MAXA, MAXA), MAXA)
+a = dig(12, 5, 20, 3)
+add_k(a, 3)
+a = uniform(300, -50, 30)
+add_k(a, 40)
+a = dig(2000, 1000, MAXA, 40)
+add_k(a, 300)
+a = walls(2000, 7)
+add_k(a, 450)
 
-# hidden: big (N * M = 1 000 000)
-# 1) many A in the bottom-left, a far B at the top-left that is reached first in row order, the good B near the A
-g = walls(1000, 1000, 4)
-clear(g, 0, 999, 0, 0)
-put(g, "A", 1500, 900, 999, 0, 60)
-g[0][0] = ord("B")
-g[999][3] = ord("B")
-put(g, "C", 5, 300, 400, 0, 3)
-put(g, "D", 40, 0, 999, 900, 999)
-add(g)
-
-# 2) greedy trap: the nearest B (left of the A) is far from every C; a slightly farther B has C next to it
-g = walls(1000, 1000, 4)
-put(g, "A", 1000, 450, 550, 40, 60, over=b".#")
-put(g, "B", 4, 480, 520, 0, 4, over=b".#")
-clear(g, 495, 505, 98, 106)
-g[500][100] = ord("B")
-g[500][102] = ord("C")
-put(g, "D", 6, 0, 999, 950, 999)
-add(g)
-
-# 3) random woods
-g = walls(1000, 1000, 2)
-for ch, k in (("A", 1500), ("B", 50), ("C", 50), ("D", 3)):
-    put(g, ch, k)
-add(g)
-g = walls(1000, 1000, 3)
-for ch, k in (("A", 2000), ("B", 5), ("C", 5), ("D", 5)):
-    put(g, ch, k)
-add(g)
-g = walls(500, 2000, 3)
-put(g, "A", 1500, 0, 499, 0, 300)
-for ch, k in (("B", 30), ("C", 30), ("D", 2)):
-    put(g, ch, k, 0, 499, 300, 1999)
-add(g)
-g = walls(1000, 1000, 0)
-for ch, k in (("A", 2000), ("B", 3), ("C", 3), ("D", 3)):
-    put(g, ch, k)
-add(g)
-
-# 4) snakes: very long walks
-g = snake(1000, 1000)
-for ch, k in (("A", 1500), ("B", 20), ("C", 20), ("D", 2)):
-    put(g, ch, k)
-add(g)
-g = snake(999, 1001, 2)
-put(g, "A", 1500, 0, 300)
-put(g, "B", 10, 600, 998)
-put(g, "C", 10, 0, 400)
-put(g, "D", 1, 700, 998)
-add(g)
-
-# 5) thin grids
-g = walls(1, 1000000, 0)
-for ch, k in (("A", 1500), ("B", 40), ("C", 40), ("D", 4)):
-    put(g, ch, k)
-add(g)
-g = walls(2, 500000, 3)
-g[1] = bytearray(b"." * 500000)
-for ch, k in (("A", 1500), ("B", 60), ("C", 60), ("D", 10)):
-    put(g, ch, k)
-add(g)
-g = [bytearray(b".") for _ in range(1000000)]
-put(g, "A", 1500, 0, 300000)
-put(g, "B", 20, 0, 999999)
-put(g, "C", 20, 0, 999999)
-put(g, "D", 3, 0, 999999)
-add(g)
-
-# 6) no answer
-g = walls(1000, 1000, 3)
-for ch, k in (("A", 1500), ("B", 40), ("C", 40)):
-    put(g, ch, k, 0, 899)
-box(g, 950, 999, 900, 999)
-put(g, "D", 20, 951, 998, 901, 998)
-add(g)
-g = walls(1000, 1000, 4)
-for ch, k in (("A", 1500), ("B", 40), ("D", 40)):
-    put(g, ch, k)
-add(g)
-
-# 7) more traps for the row-order queue and for the greedy choice
-g = walls(500, 2000, 4)
-for r in range(500):
-    g[r][0] = ord(".")
-put(g, "A", 1500, 400, 499, 0, 80)
-g[0][0] = ord("B")
-g[0][1] = ord("B")
-g[499][2] = ord("B")
-put(g, "C", 4, 150, 250, 0, 2)
-put(g, "D", 10, 0, 499, 1800, 1999)
-add(g)
-g = walls(1, 1000000, 0)
-put(g, "A", 300, 0, 0, 500000, 500600)
-put(g, "B", 3, 0, 0, 499900, 499950)
-g[0][500700] = ord("B")
-g[0][500703] = ord("C")
-put(g, "C", 3, 0, 0, 0, 1000)
-put(g, "D", 2, 0, 0, 990000, 999999)
-add(g)
-g = walls(1000, 1000, 3)
-put(g, "A", 1500)
-put(g, "B", 300)
-put(g, "C", 300)
-put(g, "D", 300)
-add(g)
-g = walls(1000, 1000, 3)
-for r in range(1000):
-    g[r][999] = ord(".")
-put(g, "A", 1500, 880, 999, 900, 999)
-g[0][999] = ord("B")
-g[999][990] = ord("B")
-put(g, "C", 6, 250, 420, 996, 999)
-put(g, "D", 5, 0, 200, 0, 100)
-add(g)
-g = walls(2000, 500, 0)
-put(g, "A", 1500, 1700, 1999, 0, 499)
-put(g, "B", 5, 0, 30, 0, 499)
-put(g, "B", 5, 1650, 1700, 0, 499)
-put(g, "C", 8, 700, 900, 0, 499)
-put(g, "D", 4, 0, 100, 0, 499)
-add(g)
-# a small copy of trap 1 (brute checks it)
-g = walls(60, 60, 4)
-clear(g, 0, 59, 0, 0)
-put(g, "A", 40, 52, 59, 0, 8)
-g[0][0] = ord("B")
-g[59][2] = ord("B")
-put(g, "C", 2, 18, 25, 0, 1)
-put(g, "D", 3, 0, 59, 50, 59)
-add(g)
+# hidden: big (every answer is large or -1)
+N = MAXN
+a = uniform(N, -MAXA, MAXA)
+add_k(a, 60000)
+a = uniform(N, -MAXA, MAXA // 3)
+add_k(a, 23456)
+a = uniform(N, -MAXA, MAXA // 2)
+add_all(a)
+add_all(a, 1)                                           # -1
+a = dig(N, 1000, MAXA, 50)
+add_k(a, 30000)
+a = dig(N, 10 ** 6, MAXA, 20)
+add_k(a, 9000)
+a = dig(N, MAXA // 1000, MAXA, 200)
+add_k(a, 120000)
+a = walls(N, 5)
+add_k(a, 40000)
+a = walls(N, 11)
+add_k(a, 15000)
+a = [-1] * (N - 1) + [MAXA]                             # answer N
+add(a, MAXA)
+a = [-MAXA if i % 2 == 0 else MAXA - 1 for i in range(N)]
+add(a, MAXA // 2 * (N // 4))
+a = [-(i + 1) * 5000 if i % 3 else MAXA - i for i in range(N)]   # left-behind cards change at every step
+add_k(a, 50000)
+a = [-(N - i) * 5000 if i % 3 else ri(1, MAXA) for i in range(N)]
+add_k(a, 50000)
+a = uniform(N, -MAXA, MAXA)
+add(a, MAXX)                                            # -1
+a = dig(N, 100, MAXA, 6)
+add_k(a, 3000)
+a = uniform(N, -1000, 1000)
+add_k(a, 80000)
+a = dig(N, MAXA, MAXA, 30)
+add_k(a, 70000)
+a = [ri(-MAXA, -1) for _ in range(N)]                   # no positive card: -1
+add(a, 1)
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t
-assert 25 <= len(tests) <= 35
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
-    with open("tests/%02d.in" % i, "w") as f:
+    with open(f"tests/{i:02d}.in", "w") as f:
         f.write(t)

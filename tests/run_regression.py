@@ -192,7 +192,7 @@ def test_layout(root):
                 with open(os.path.join(d, layout.pdf_name(s, i, layout.file_title(meta[str(pid)]))), "rb") as f:
                     if f.read(5) != b"%PDF-":
                         bad.append(f"{d0}/{layout.slot(s, i)}: not a PDF")
-    check(not bad and count == 120, f"every problem folder ({count}) holds exactly its empty code file and its PDF "
+    check(not bad and count == len(meta) == sum(len(s["problems"]) for s in sets), f"every problem folder ({count}) holds exactly its empty code file and its PDF "
           "(no Makefile / judge.bat); every set folder its PDF, Makefile, judge.bat and the problem folders 1 ... 6", "\n".join(bad[:8]))
     check(agree, "judge.py and tools/layout.py name the set folders, problem folders and code files the same way")
     with open(os.path.join(root, "Judge", "manifest.json"), encoding="utf-8") as f:
@@ -885,7 +885,7 @@ def test_fast_update():
               f"updater installs {last} ({len(files)} files) in {len(log)} requests", f"{log}\n{out}")
         with open(os.path.join(judge_dir, "manifest.json"), encoding="utf-8") as f:
             installed = json.load(f)
-        check(installed.get("version") == build_version() and len(installed.get("create_only", {})) == 120,
+        check(installed.get("version") == build_version() and len(installed.get("create_only", {})) == sum(len(s["problems"]) for s in judge.load_sets()),
               "the installed manifest is the new version")
         srv.shutdown()
 

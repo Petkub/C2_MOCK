@@ -50,7 +50,7 @@ Score: share of tests passed (with subtasks: each subtask's points x share of it
 problems marked "scoring": "all" give 100 only when every test passes, else 0 (like the real exam).
 Progress: every judged solution is recorded in Judge/progress.json (best score per problem);
 --progress shows the dashboard in the terminal (--progress K: set K only).
-Sets are named by track and number (A1 ... A12, B1 ... B8; folders Mock_A01 ...).
+Sets are named by track and number (A1 ... A14, B1 ... B8; folders Mock_A01 ...).
 Compiled programs go to Judge/.build/ (removed after the run), never into a set or problem folder.
 """
 import glob

@@ -59,7 +59,7 @@
   "title": "ไฟล์ที่ไม่ได้แก้อะไรเลย",
   "en": "The File Nobody Edited",
   "tier": 0,
-  "dir": "Mock_A05/2",
+  "dir": "Mock_A14/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -147,7 +147,7 @@
   "title": "กองกระป๋องสองสี",
   "en": "Two-Colour Can Pyramid",
   "tier": 0,
-  "dir": "Mock_A02/2",
+  "dir": "Mock_A13/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -347,7 +347,7 @@
   "title": "แถวที่เปียกที่สุด",
   "en": "The Wettest Spot in Line",
   "tier": 0,
-  "dir": "Mock_A03/5",
+  "dir": "Mock_A14/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -443,7 +443,7 @@
   "title": "ลูกอมข้างฉาก DM",
   "en": "Candy by the DM Screen",
   "tier": 0,
-  "dir": "Mock_A07/2",
+  "dir": "Mock_A05/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -491,7 +491,7 @@
   "title": "วงล้อสุดท้าย",
   "en": "The Last Wheel",
   "tier": 0,
-  "dir": "Mock_A12/1",
+  "dir": "Mock_A14/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -532,7 +532,7 @@
   "title": "สองแถวคันพิเศษ",
   "en": "The Extra Songthaew",
   "tier": 0,
-  "dir": "Mock_A08/4",
+  "dir": "Mock_A13/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -892,7 +892,7 @@
   "title": "แรลลี่หาแมลง",
   "en": "The Bug Hunt Rally",
   "tier": 0,
-  "dir": "Mock_A08/5",
+  "dir": "Mock_A10/5",
   "samples": 5,
   "scoring": "all"
  },
@@ -932,7 +932,7 @@
   "title": "ไพ่คาบว่าง",
   "en": "Cards in a Free Period",
   "tier": 0,
-  "dir": "Mock_A10/5",
+  "dir": "Mock_A08/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -958,6 +958,102 @@
   "tier": 0,
   "dir": "Mock_A12/3",
   "samples": 5,
+  "scoring": "all"
+ },
+ "167": {
+  "title": "ห้ามอยู่ถุงเดียวกัน",
+  "en": "Not in the Same Bag",
+  "tier": 0,
+  "dir": "Mock_A02/2",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "168": {
+  "title": "โซลาร์เซลล์หลังพายุ",
+  "en": "Solar Sets After the Storm",
+  "tier": 0,
+  "dir": "Mock_A03/5",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "169": {
+  "title": "แอ่งน้ำหน้าเสาธง",
+  "en": "Puddles by the Flagpole",
+  "tier": 0,
+  "dir": "Mock_A07/2",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "170": {
+  "title": "กดพลาดสองตัว",
+  "en": "Two Keys Wrong",
+  "tier": 0,
+  "dir": "Mock_A08/4",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "171": {
+  "title": "ถนนสายฟ้าผ่า",
+  "en": "Lightning-Cut Roads",
+  "tier": 0,
+  "dir": "Mock_A12/1",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "172": {
+  "title": "ทัพที่ไม่ได้รบ",
+  "en": "The Army That Never Fought",
+  "tier": 0,
+  "dir": "Mock_A13/1",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "173": {
+  "title": "แสงตะเกียงในสุสาน",
+  "en": "Lantern Light in the Crypt",
+  "tier": 0,
+  "dir": "Mock_A13/3",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "174": {
+  "title": "ส่งมือถือให้คนตัวสูง",
+  "en": "Pass the Phone to Someone Taller",
+  "tier": 0,
+  "dir": "Mock_A13/5",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "175": {
+  "title": "เวรยามคืนก่อนบุกปราสาท",
+  "en": "Night Watch Before the Castle",
+  "tier": 0,
+  "dir": "Mock_A13/6",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "176": {
+  "title": "ทางเดินปิดซ่อม",
+  "en": "Path Closed for Repairs",
+  "tier": 0,
+  "dir": "Mock_A14/3",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "177": {
+  "title": "ได้ยินไหม เปลี่ยน",
+  "en": "Copy That, Over",
+  "tier": 0,
+  "dir": "Mock_A14/4",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "178": {
+  "title": "รวมโต๊ะตอนตลาดวาย",
+  "en": "Closing Time at the Night Market",
+  "tier": 0,
+  "dir": "Mock_A14/6",
+  "samples": 4,
   "scoring": "all"
  }
 }

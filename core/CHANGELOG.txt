@@ -1,5 +1,26 @@
 POSN Practice Judge - changes
 
+7.6.0  Track A มี 14 ชุด (เพิ่ม A13 และ A14) · โจทย์ใหม่ 12 ข้อ · โจทย์ 8 ข้อย้ายชุด · ถ้อยคำชัดขึ้นใน 14 ข้อ
+     - Track A มีชุดใหม่ Mock_A13 และ Mock_A14 รวมเป็น 14 ชุด ชุดละ 6 ข้อ (84 ข้อ)
+       Track A has two new sets, Mock_A13 and Mock_A14: 14 sets of 6 problems (84 problems).
+     - โจทย์ใหม่ 12 ข้อ ไฟล์โค้ดของข้อใหม่เริ่มเป็นไฟล์ว่าง
+       12 new problems; their code files start empty:
+         A02/2 ห้ามอยู่ถุงเดียวกัน, A03/5 โซลาร์เซลล์หลังพายุ, A07/2 แอ่งน้ำหน้าเสาธง, A08/4 กดพลาดสองตัว,
+         A12/1 ถนนสายฟ้าผ่า, A13/1 ทัพที่ไม่ได้รบ, A13/3 แสงตะเกียงในสุสาน, A13/5 ส่งมือถือให้คนตัวสูง,
+         A13/6 เวรยามคืนก่อนบุกปราสาท, A14/3 ทางเดินปิดซ่อม, A14/4 ได้ยินไหม เปลี่ยน, A14/6 รวมโต๊ะตอนตลาดวาย
+     - โจทย์ 8 ข้อย้ายไปอยู่ชุดอื่น เพื่อให้แต่ละชุดมีหัวข้อหลากหลาย (ความยากของแต่ละข้อในชุดเท่าเดิม)
+       A05/2 -> A14/2, A02/2 -> A13/2, A03/5 -> A14/5, A07/2 -> A05/2, A12/1 -> A14/1, A08/4 -> A13/4,
+       A08/5 -> A10/5, A10/5 -> A08/5
+       เมื่อสั่งตรวจครั้งถัดไป ไฟล์โค้ดของคุณจะย้ายตามโจทย์ไปเองโดยอัตโนมัติ และ judge จะแสดงรายการที่ย้ายหนึ่งครั้ง
+       คะแนนที่เคยได้ยังอยู่กับโจทย์ข้อเดิม
+       8 problems move to another set, so that every set has a varied mix of topics (each problem is as hard
+       as before; list above). On your next judge run your code moves with its problem automatically, and the
+       judge prints the moves once. Your scores stay with their problems.
+     - เนื้อเรื่องหรือถ้อยคำชัดขึ้นใน 14 ข้อ (หมายเลขข้อหลังย้าย): A02/1, A03/1, A04/1, A05/1, A05/2, A06/1, A08/1,
+       A08/3, A09/1, A10/1, A10/5, A11/1, A13/2, A14/1 ตัวโจทย์ ขอบเขต ตัวอย่าง และชุดทดสอบไม่เปลี่ยน
+       Clearer stories or wording in 14 problems (numbers after the moves, listed above). Problems, limits,
+       samples and tests are unchanged.
+
 7.5.0  เนื้อเรื่องใหม่และถ้อยคำชัดขึ้นใน Track A · โจทย์ 65 ข้อมีชื่อใหม่ · ข้อจอมมารเป็นข้อ 1 ของทุกชุด Track A
      - โจทย์ Track A ทุกข้อมีเนื้อเรื่องใหม่หรือถ้อยคำที่ชัดขึ้น ตัวโจทย์ ขอบเขต ตัวอย่าง และชุดทดสอบไม่เปลี่ยน
        New stories and clearer wording in the Track A statements: character and party names, terms (string,

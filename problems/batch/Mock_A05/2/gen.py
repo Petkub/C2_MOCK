@@ -1,163 +1,135 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-import os, random, re
+# Most tests are built from the offsets q_0 = 0, q_1, ..., q_(N-1) of every stop from the first one
+# (a_i = a_1 + q_(i-1), d_i = q_i - q_(i-1)); the record has exactly one sequence iff M - 1 = max(q) - min(q).
+import os, random
 
-random.seed(1203001)
-MAXLINE, MAXK = 10 ** 6, 10 ** 9
+random.seed(2020205)
+rnd = random.random
+MAXN, MAXM, MAXD = 200000, 10 ** 18, 10 ** 9
 tests = []
 
 
-def enc(runs, ones="omit"):
-    """runs: list of (letter, count); a count of 1 is omitted, written, or either at random"""
-    out = []
-    for c, k in runs:
-        assert 1 <= k <= MAXK and "a" <= c <= "z"
-        if k == 1 and (ones == "omit" or (ones == "mix" and random.random() < 0.5)):
-            out.append(c)
-        else:
-            out.append(c + str(k))
-    return "".join(out)
-
-
-def add(a, b):
-    for s in (a, b):
-        assert 1 <= len(s) <= MAXLINE and re.fullmatch(r"[a-z][a-z0-9]*", s)
-        for num in re.findall(r"[0-9]+", s):
-            assert num[0] != "0" and 1 <= int(num) <= MAXK
-    tests.append(a + "\n" + b + "\n")
-
-
 def ri(a, b):
-    """random integer in [a, b] (faster than randint, still deterministic)"""
-    return a + int(random.random() * (b - a + 1))
+    return a + int(rnd() * (b - a + 1))
 
 
-def rruns(n, kmax, alpha="ab", kmin=1):
-    m = len(alpha)
-    return [(alpha[int(random.random() * m)], ri(kmin, kmax)) for _ in range(n)]
+def add(m, d):
+    n = len(d) + 1
+    assert 2 <= n <= MAXN and 1 <= m <= MAXM
+    assert all(-MAXD <= x <= MAXD for x in d)
+    tests.append(f"{n} {m}\n" + " ".join(map(str, d)) + "\n")
 
 
-def resplit(runs, parts=3):
-    """the same string written with differently split runs (same letter runs may be adjacent)"""
-    out = []
-    for c, k in runs:
-        while k > 1 and random.random() < 0.5 and parts > 0:
-            x = ri(1, k - 1)
-            out.append((c, x))
-            k -= x
-        out.append((c, k))
+def diffs(q):
+    """q = offsets of stops 2..N from stop 1 (q_0 = 0 is implicit)"""
+    out, prev = [], 0
+    for x in q:
+        out.append(x - prev)
+        prev = x
     return out
 
 
-def merge(runs):
-    out = []
-    for c, k in runs:
-        if out and out[-1][0] == c and out[-1][1] + k <= MAXK:
-            out[-1] = (c, out[-1][1] + k)
-        else:
-            out.append((c, k))
-    return out
+def span(d):
+    s = lo = hi = 0
+    for x in d:
+        s += x
+        if s < lo:
+            lo = s
+        if s > hi:
+            hi = s
+    return hi - lo
 
 
-def mutate(runs, cnt, alpha):
-    """change cnt random runs at one position each (split the run and put other letters in)"""
-    hit = set(random.randrange(len(runs)) for _ in range(cnt))
-    out = []
-    for i, (c, k) in enumerate(runs):
-        if i not in hit:
-            out.append((c, k))
-            continue
-        d = random.choice([x for x in alpha if x != c] or ["z"])
-        x = random.randint(0, k - 1)
-        if x:
-            out.append((c, x))
-        out.append((d, random.randint(1, 3)))
-        if k - x - 1 > 0:
-            out.append((c, k - x - 1))
-    return out
+def walk(n, step):
+    return [ri(-step, step) for _ in range(n - 1)]
 
 
-def fit(runs, limit=MAXLINE):
-    """keep the longest prefix of runs whose encoding fits in limit characters"""
-    total, out = 0, []
-    for c, k in runs:
-        w = 1 + len(str(k))          # the count of 1 may be written
-        if total + w > limit:
-            break
-        total += w
-        out.append((c, k))
-    return out
+def from_stops(a):
+    return [a[i + 1] - a[i] for i in range(len(a) - 1)]
 
 
+N = MAXN
 # samples
-add("a3b2c", "a2b3c1")
-add("x2y", "x2y4")
-add("p2q3r", "p3r2s")
-add("m10n5", "m7m3o5")
-add("z", "y1000000000")
-
+add(6, [2, -3, 4, -1])                      # 2 sequences
+add(7, [3, -5, 2, 4, -1])                   # exactly one
+add(5, [4, -2, -3])                         # none
+add(100, [-7, 10])
+add(9, [1, 4, -6, 2, 3, -1, 4])             # exactly one
 # hidden: small (brute checks these)
-for n, kmax, alpha in [(3, 3, "ab"), (10, 5, "ab"), (50, 20, "abc"), (200, 50, "ab"), (1000, 30, "abcd")]:
-    A = rruns(n, kmax, alpha)
-    B = rruns(n + random.randint(-n // 3, n // 3), kmax, alpha)
-    add(enc(A, "mix"), enc(B, "mix"))
-A = rruns(500, 100, "ab")
-add(enc(A), enc(resplit(A)))                                   # equal strings, different runs
-add(enc(A), enc(resplit(A) + [("a", 1)]))                      # one longer
-add(enc(mutate(A, 1, "ab")), enc(resplit(A)))                  # one changed spot
-add("q", "q")
-add("ab2", "a1b1b1")                                         # equal, written differently
-add("q1", "r")
-
-# hidden: big (each line up to 10^6 characters; lengths up to ~10^14)
-
-
-def big(seed, make):
-    random.seed(seed)
-    a, b = make()
-    add(a, b)
-
-
-def same(kmax, alpha, n=110000, kmin=1):
-    A = fit(rruns(n, kmax, alpha, kmin), 600000)
-    return enc(A, "mix"), enc(fit(resplit(A), MAXLINE), "mix")
-
-
-def near(kmax, alpha, cnt, extra=None, n=100000, kmin=1):
-    A = fit(rruns(n, kmax, alpha, kmin), 550000)
-    B = resplit(mutate(A, cnt, alpha))
-    if extra:
-        B += extra
-    return enc(A), enc(fit(B, MAXLINE), "mix")
-
-
-def rand(kmax, alpha, kmin=1):
-    A = fit(rruns(120000, kmax, alpha, kmin))
-    B = fit(rruns(120000, kmax, alpha, kmin))
-    return enc(A), enc(B)
-
-
-big(1204001, lambda: same(MAXK, "ab", kmin=MAXK // 2))                    # equal, about 5 * 10^13 long
-big(1204002, lambda: near(MAXK, "abc", 1, kmin=10 ** 8))
-big(1204003, lambda: near(MAXK, "ab", 50))
-big(1204004, lambda: rand(MAXK, "ab"))
-big(1204005, lambda: rand(MAXK, "ab", MAXK - 1000))
-big(1204006, lambda: rand(10, "abc"))
-big(1204007, lambda: near(MAXK, "xy", 0, [("x", MAXK)] * 3))            # equal prefix, the second is longer
-big(1204008, lambda: (enc([("a", MAXK)] * 90000 + [("b", 1)]), enc([("a", MAXK)] * 90000 + [("c", 1)])))
-big(1204009, lambda: (enc([("a", MAXK)] * 45000), enc([("a", MAXK // 2)] * 90000)))       # equal
-big(1204010, lambda: (enc([("a", MAXK)] * 45000), enc([("a", MAXK // 2)] * 89999 + [("a", MAXK // 2 - 1)])))
-big(1204011, lambda: (enc([("a", 1)] * MAXLINE), enc([("a", 1)] * (MAXLINE - 1) + [("b", 1)])))
-big(1204012, lambda: (enc(rruns(MAXLINE, 1, "ab")), enc(rruns(MAXLINE, 1, "ab"))))
-big(1204013, lambda: (enc([("a", MAXK)] * 90000), "b" + str(MAXK)))
-big(1204014, lambda: near(10 ** 5, "abcdefghijklmnopqrstuvwxyz", 300))
-big(1204015, lambda: near(MAXK, "ab", 100000))
-big(1204016, lambda: (enc([("z", MAXK)] * 90000), enc([("z", MAXK - 1)] * 90000)))
-big(1204017, lambda: same(10 ** 6, "abc"))
-big(1204018, lambda: near(MAXK, "ab", 3, [("b", 7)], kmin=MAXK - 10))
-big(1204019, lambda: rand(MAXK, "a"))
+add(1, [0])
+add(2, [3])                                 # none
+add(MAXM, [-MAXD])
+d = [ri(1, 9) for _ in range(30)]           # every stop after the first is higher: stop 1 is the lowest
+add(span(d) + 1, d)
+d = [-ri(1, 9) for _ in range(40)]          # stop 1 is the highest
+add(span(d) + 1, d)
+d = walk(50, 6)
+add(span(d) + 3, d)
+d = walk(1000, 50)
+add(span(d), d)                             # none, short by one
+q = [ri(1, 3000) for _ in range(2999)]      # stop 1 is the only lowest one
+add(span(diffs(q)) + 1, diffs(q))
+a = [ri(1, 2500) for _ in range(5000)]
+a[ri(0, 4999)], a[ri(0, 4999)] = 1, 2500
+add(2500, from_stops(a))                    # labels 1..M, both ends used
+q = [-ri(1, 10 ** 9 - 1) for _ in range(20)]
+q[-1] = 1 - 10 ** 9
+add(10 ** 9, diffs(q))                      # stop 1 is the only highest one, exactly one
+# hidden: big (N = 200000)
+d = walk(N, MAXD)
+add(span(d) + 1, d)                         # exactly one, stops up to ~10^11
+d = walk(N, MAXD)
+add(MAXM, d)
+d = walk(N, MAXD)
+add(span(d) - ri(1, 10 ** 10), d)           # none
+d = walk(N, MAXD)
+add(span(d) + 2, d)
+a = [ri(1, N) for _ in range(N)]
+a[ri(0, N - 1)], a[ri(0, N - 1)] = 1, N
+add(N, from_stops(a))                       # labels 1..N as in a delivery log
+a = [ri(N // 2 - 100, N // 2 + 100) for _ in range(N - 2)] + [3, N - 2]
+add(N, from_stops(a))                       # stays near the middle until the last two stops
+a = [ri(N // 2 - 100, N // 2 + 100) for _ in range(N - 2)] + [N + 1, 1]
+add(N, from_stops(a))                       # none, short by one, at the last two stops
+d = [ri(1, 20000) for _ in range(N - 1)]    # stop 1 is the lowest
+add(span(d) + 1, d)
+d = [-ri(1, 20000) for _ in range(N - 1)]   # stop 1 is the highest
+add(span(d) + ri(1, 10 ** 12), d)
+add(1, [0] * (N - 1))
+add(MAXM, [0] * (N - 1))
+d = walk(N, 1)
+add(span(d) + 1, d)
+q, x = [], 0                                # stop 1 is the only lowest one, big steps
+for _ in range(N - 1):
+    x += ri(-MAXD, MAXD)
+    if x <= 0:
+        x = -x + 1
+    q.append(x)
+add(span(diffs(q)) + 1, diffs(q))
+q, x = [], 0                                # stop 1 is the only highest one, big steps
+for _ in range(N - 1):
+    x += ri(-MAXD, MAXD)
+    if x >= 0:
+        x = -x - 1
+    q.append(x)
+add(MAXM - ri(0, 10 ** 15), diffs(q))
+d = walk(N, 1000)
+d[ri(0, N - 2)] = MAXD
+add(span(d) + 1, d)                         # one huge move
+d = [ri(-MAXD, MAXD // 2) for _ in range(N - 1)]
+add(ri(10 ** 17, MAXM), d)                  # drifts down: lowest stop near the end
+d = [ri(-MAXD // 2, MAXD) for _ in range(N - 1)]
+add(span(d) + 1, d)                         # drifts up: lowest near the start, highest near the end
+d = walk(N, 10 ** 6)
+add(span(d) - ri(1, 10 ** 6), d)            # none
+d = walk(N, 10 ** 5)
+d[ri(N // 2, N - 2)] = -MAXD
+add(MAXD, d)                                # none: one move as long as the rail
+d = [ri(-MAXD, MAXD // 3) for _ in range(N - 1)]
+add(span(d) + 1, d)
 
 for t in tests:
-    assert t.endswith("\n") and " " not in t
+    assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

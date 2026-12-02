@@ -1,12 +1,16 @@
-# Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# A test is c_0..c_4 and the wheels [a_i, b_i]. The number of outcomes (product of the widths) times max(c) is kept
-# <= 4 * 10^18, which bounds the answer. Big tests: N = 50 000, most wheels fixed (a_i = b_i), a few wide ones at random
-# positions; wheels of width up to 2 * 10^9 + 1 make a loop over every value of every wheel too slow.
+# Writes tests/NN.in for this problem. Samples first (01..04), then hidden tests (05 is an ordinary one).
+# A test is N, M, K and the roads (u, v, w). Big tests have M = 100 000 (about 2 MB each).
+# In most big tests the tree roads get more expensive in the order their villages join, so one group grows village
+# by village (a connectivity check by DFS, or a DSU without path compression and union by size, walks it often).
+# Traps in the hidden tests: totals far above 2^31; villages that cannot all be connected while the number of groups
+# is at most K + 1 (a Kruskal that stops after N - 1 - K roads misses it), also with K >= N - 1; the most expensive
+# listed roads parallel to cheap ones (freeing them first is useless); a long chain that makes a DSU without path
+# compression and without union by size walk the whole chain on every road (both orientations of the roads).
 import os, random
 
-random.seed(2012005)
+random.seed(4812)
 rnd = random.random
-MAXN, MAXV, MAXC, MAXANS = 50000, 10 ** 9, 10 ** 9, 4 * 10 ** 18
+MAXN, MAXM, MAXW = 100000, 100000, 10 ** 9
 tests = []
 
 
@@ -14,103 +18,152 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(c, wheels):
-    n = len(wheels)
-    assert 1 <= n <= MAXN and len(c) == 5 and all(1 <= x <= MAXC for x in c)
-    prod = 1
-    for a, b in wheels:
-        assert -MAXV <= a <= b <= MAXV
-        prod *= b - a + 1
-    assert prod * max(c) <= MAXANS
-    tests.append(f"{n}\n" + " ".join(map(str, c)) + "\n" + "".join(f"{a} {b}\n" for a, b in wheels))
+def add(n, k, edges, shuffle=True):
+    m = len(edges)
+    assert 1 <= n <= MAXN and 0 <= m <= MAXM and 0 <= k <= n
+    if shuffle:
+        edges = edges[:]
+        for i in range(m - 1, 0, -1):
+            j = int(rnd() * (i + 1))
+            edges[i], edges[j] = edges[j], edges[i]
+    out = [f"{n} {m} {k}\n"]
+    for u, v, w in edges:
+        assert 1 <= u <= n and 1 <= v <= n and u != v and 1 <= w <= MAXW
+        out.append(f"{u} {v} {w}\n")
+    tests.append("".join(out))
 
 
-def wheel(w, lo=-MAXV, hi=MAXV):
-    """a wheel of width w with both ends in [lo, hi]"""
-    a = ri(lo, hi - w + 1)
-    return (a, a + w - 1)
+def wrand(lo=1, hi=MAXW):
+    return lambda: ri(lo, hi)
 
 
-def fixed(lo=-MAXV, hi=MAXV):
-    x = ri(lo, hi)
-    return (x, x)
+def tree_edges(verts, w, deep=False, grow=True):
+    """a random spanning tree over the list verts (deep: each vertex hangs on one of the few previous ones);
+    grow: the tree roads get cheaper the earlier their vertex joins, so one group grows village by village"""
+    es = []
+    ws = [w() for _ in range(len(verts) - 1)]
+    if grow:
+        ws.sort()
+    for i in range(1, len(verts)):
+        p = i - 1 - int(rnd() * min(i, 3)) if deep else int(rnd() * i)
+        a, b, c = verts[i], verts[p], ws[i - 1]
+        es.append((a, b, c) if rnd() < 0.5 else (b, a, c))
+    return es
 
 
-def big(widths, c, lo=-MAXV, hi=MAXV, n=MAXN):
-    """n wheels: the given widths at random positions, the rest fixed"""
-    ws = [wheel(w, lo, hi) for w in widths]
-    ws += [fixed(lo, hi) for _ in range(n - len(ws))]
-    random.shuffle(ws)
-    add(c, ws)
+def extra_edges(verts, cnt, w):
+    es = []
+    L = len(verts)
+    for _ in range(cnt):
+        a = verts[int(rnd() * L)]
+        b = verts[int(rnd() * L)]
+        while b == a:
+            b = verts[int(rnd() * L)]
+        es.append((a, b, w()))
+    return es
 
 
-def nz(w):
-    """a width that is not a multiple of 5 (one such wheel would make every remainder equally likely)"""
-    return w if w % 5 else w - 1
+def perm(n):
+    p = list(range(1, n + 1))
+    random.shuffle(p)
+    return p
 
 
-def fill(budget, wmin, wmax):
-    """random widths in [wmin, wmax] (log-uniform, no multiple of 5) while their product stays <= budget"""
-    out, prod = [], 1
-    while True:
-        w = nz(int(wmin * (wmax / wmin) ** rnd()))
-        if prod * w > budget:
-            w = nz(budget // prod)
-            if w >= 2:
-                out.append(w)
-            return out
-        out.append(w)
-        prod *= w
+def connected(n, m, w, deep=False, grow=True):
+    vs = perm(n)
+    es = tree_edges(vs, w, deep, grow)
+    return es + extra_edges(vs, m - len(es), w)
 
 
-def cs(hi):
-    return [ri(1, hi) for _ in range(5)]
+def groups(n, m, c, w):
+    """c groups (each connected), no road between groups; group sizes random"""
+    vs = perm(n)
+    cuts = sorted(set(ri(1, n - 1) for _ in range(c - 1)))
+    while len(cuts) < c - 1:
+        cuts = sorted(set(cuts + [ri(1, n - 1)]))
+    parts, prev = [], 0
+    for x in cuts + [n]:
+        parts.append(vs[prev:x])
+        prev = x
+    es = []
+    for p in parts:
+        es += tree_edges(p, w)
+    big = [p for p in parts if len(p) >= 2]
+    tot = sum(len(p) for p in big)
+    left = m - len(es)
+    for i, p in enumerate(big):
+        cnt = left if i == len(big) - 1 else left * len(p) // tot
+        es += extra_edges(p, cnt, w)
+        left -= cnt
+        tot -= len(p)
+    return es
+
+
+def useless_heavy(n, m, k, w):
+    """a connected network whose k most expensive roads are parallel copies of cheap tree roads"""
+    vs = perm(n)
+    es = tree_edges(vs, w)
+    es += extra_edges(vs, m - len(es) - k, w)
+    for i in range(k):
+        a, b, _ = es[int(rnd() * (n - 1))]
+        es.append((b, a, MAXW - i))
+    return es
+
+
+def chain(n, m, flip):
+    """roads v1-v2, v2-v3, ... (cheapest first) over n - 1 villages, then many roads between the first two
+    villages of the chain, then the last village joins with the most expensive road"""
+    vs = perm(n)
+    es = []
+    for i in range(n - 2):
+        a, b = vs[i], vs[i + 1]
+        es.append((b, a, i + 1) if flip else (a, b, i + 1))
+    base = n
+    for i in range(m - (n - 2) - 1):
+        a, b = vs[ri(0, 2)], vs[ri(3, 5)]
+        es.append((b, a, base + i) if flip else (a, b, base + i))
+    es.append((vs[n - 1], vs[ri(0, n - 2)], MAXW))
+    return es
 
 
 # samples
-add([1, 2, 3, 4, 5], [(1, 3), (2, 4)])
-add([7, 1, 2, 9, 3], [(-4, 0), (6, 6)])
-add([3, 1, 4, 1, 5], [(-7, 7)])
-add([10, 20, 30, 40, 50], [(-12, -9), (100, 101), (-3, 5), (8, 8)])
-add([5, 8, 2, 6, 4], [(-100, 100), (37, 61), (-25, -1), (12, 12), (-9, 9)])
-# hidden: small (brute checks these)
-add(cs(10 ** 9), [(-999999998, -999999998)])
-add(cs(100), [wheel(ri(1, 7), -30, 30) for _ in range(6)])
-add(cs(1000), [wheel(ri(1, 4), -40, -1) for _ in range(10)])
-add(cs(10 ** 6), [wheel(ri(1, 3), MAXV - 50, MAXV) if rnd() < 0.5 else wheel(ri(1, 3), -MAXV, -MAXV + 50)
-                  for _ in range(14)])
-add(cs(10 ** 9), [wheel(ri(150, 200), -500, 500) for _ in range(3)])
-# medium
-add(cs(4 * 10 ** 8), [(-MAXV, MAXV)])
-big(fill(10 ** 15, 2, 40), cs(1000), n=1000)
-# big: one wheel over (almost) the whole range plus another wide one; up to about 4 * 10^9 values in all, so a loop
-# over every value of every wheel is far too slow
-w = 2 * MAXV + 1 - ri(0, 1000)
-big([w, nz(min(2 * MAXV + 1, MAXANS // w) - ri(0, 10 ** 5))], [1] * 5)
-big([2 * MAXV - 2, nz(MAXANS // 2 // (2 * MAXV - 2) - ri(0, 10 ** 5))], cs(2))
-big([MAXV - 1, MAXV - 2, 4], [1, 1, 1, 1, 1], -MAXV, -1)              # answer just below 4 * 10^18
-big([nz(2 * MAXV - ri(0, 10 ** 6)), nz(ri(10 ** 6, 3 * 10 ** 6))] + [3, 2, 4], cs(5))
-w = nz(2 * MAXV + 1 - ri(0, 10 ** 6))
-big([w, nz(ri(19 * 10 ** 8, min(2 * MAXV + 1, MAXANS // w))), 1], cs(1))
-big([nz(ri(155 * 10 ** 7, 16 * 10 ** 8)), nz(ri(15 * 10 ** 8, 16 * 10 ** 8))], cs(1), -MAXV, 6 * 10 ** 8)  # mostly negative
-# big: many small widths
-big([5] * 25, cs(3))                                                 # every remainder equally likely
-big([2] * 56, cs(10))
-big([3] * 28 + [4] * 5, cs(30), -MAXV, -1)
-big(fill(10 ** 12, 2, 9), [10 ** 6 - ri(0, 100) for _ in range(5)])
-big(fill(10 ** 16, 2, 1000), cs(100))
-big(fill(10 ** 17, 6, 10 ** 6), cs(10), -MAXV, MAXV // 10)
-big(fill(10 ** 13, 7, 5 * 10 ** 4), cs(10 ** 5), -MAXV, -1)
-big(fill(10 ** 18 // 50, 1000, 10 ** 8), cs(50))
-big(fill(10 ** 14, 2, 20), cs(10 ** 4), -1000, 1000)
-big(fill(10 ** 17, 2, 2 * MAXV), cs(8))
-# big: every wheel fixed
-big([], cs(MAXC))
-big([], cs(MAXC), -MAXV, -1)
-# big: two wheels over almost the whole range (about 4 * 10^9 values in all)
-for _ in range(3):
-    w1 = nz(2 * MAXV + 1 - ri(0, 100))
-    big([w1, nz(min(2 * MAXV + 1, MAXANS // w1))], [1] * 5)
+add(5, 1, [(1, 2, 10), (1, 3, 20), (2, 3, 19), (2, 4, 12), (2, 5, 6), (3, 5, 17), (4, 5, 15)], False)
+add(6, 2, [(1, 3, 5), (1, 6, 28), (2, 4, 11), (2, 6, 9), (3, 5, 27), (4, 5, 20), (4, 6, 14), (5, 6, 21)], False)
+add(6, 1, [(1, 3, 27), (2, 3, 4), (2, 5, 9), (3, 5, 7)], False)
+add(7, 3, [(1, 2, 35), (1, 5, 27), (1, 7, 4), (2, 5, 40), (2, 6, 8), (2, 7, 22), (3, 5, 9), (4, 5, 17),
+           (4, 6, 50), (6, 7, 31)], False)
+# hidden: small (brute force over every set of roads)
+add(8, 2, connected(8, 12, wrand(1, 60), grow=False))
+add(1, 1, [])
+add(2, 2, [])
+add(8, 0, connected(8, 14, wrand(1, 100), grow=False))
+add(7, 6, connected(7, 12, wrand(1, 100)))
+add(8, 1, groups(8, 10, 2, wrand(1, 100)))
+add(7, 2, useless_heavy(7, 14, 2, wrand(1, 50)))
+add(9, 3, connected(9, 16, wrand(1, 5), grow=False))
+# hidden: medium (brute force by Prim)
+add(2000, 37, connected(2000, 6000, wrand(), grow=False))
+add(3000, 5, groups(3000, 3000, 3, wrand()))
+add(5000, 5000, connected(5000, 10000, wrand()))
+# hidden: big
+add(MAXN, 0, connected(MAXN, MAXM, wrand()))
+add(MAXN, 1, connected(MAXN, MAXM, wrand(), deep=True))
+add(50000, 1000, connected(50000, MAXM, wrand(), grow=False))
+add(20000, 20000 - 2, connected(20000, MAXM, wrand()))
+add(MAXN, 50000, connected(MAXN, MAXM, wrand(MAXW // 2, MAXW), deep=True))
+add(MAXN, 1, groups(MAXN, MAXM, 2, wrand()))
+add(MAXN, 0, connected(MAXN - 1, MAXM, wrand()))                    # the last village has no road
+add(MAXN, MAXN, groups(MAXN, MAXM, 2, wrand()))
+add(50000, 777, chain(50000, MAXM, False))
+add(50000, 777, chain(50000, MAXM, True))
+add(MAXN, 3, connected(MAXN, MAXM, lambda: MAXW))
+add(50000, 10, connected(50000, MAXM, wrand(1, 3)))
+add(50000, 1000, useless_heavy(50000, MAXM, 1000, wrand(1, 10 ** 6)))
+vs = perm(MAXN)
+ws = sorted(ri(1, MAXW) for _ in range(MAXN))
+add(MAXN, MAXN - 2, [(vs[i], vs[i + 1], ws[i]) for i in range(MAXN - 1)] + [(vs[0], vs[-1], ws[-1])])
+add(MAXN, 7, [(vs[0], vs[i], ri(1, MAXW)) for i in range(1, MAXN)] + extra_edges(vs, 1, wrand()))
+add(30000, 29000, connected(30000, MAXM, wrand(), deep=True))
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t

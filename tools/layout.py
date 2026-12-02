@@ -4,7 +4,7 @@ Names of the student package (v7.2: one folder per problem; the same layout as C
 the layout is written down for the build tools; Judge/judge.py and Judge/updater.py hold the same rules for the
 students' side (the regression test compares them).
 
-  Mock_A01/                              set folder: "Mock_" + sets.json "set" (A01 ... A12, B01 ... B08)
+  Mock_A01/                              set folder: "Mock_" + sets.json "set" (A01 ... A14, B01 ... B08)
     Mock_A01.pdf                         the whole set with its cover (timed practice like the real exam)
     Makefile, judge.bat                  whole set; make 3 / judge 3 = problem 3; make progress
     3/                                   problem 3 (1 ... 6)

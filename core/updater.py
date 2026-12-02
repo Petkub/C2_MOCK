@@ -22,7 +22,7 @@ Rules
     release is exactly the installed one (a build with other files keeps them)
 
 Package layout (v7.2, one folder per problem; tools/layout.py in the repo):
-  Mock_A01/Mock_A01.pdf, Makefile, judge.bat                           (sets A01 ... A12, B01 ... B08)
+  Mock_A01/Mock_A01.pdf, Makefile, judge.bat                           (sets A01 ... A14, B01 ... B08)
   Mock_A01/3/A01-3.cpp, 3_<English_Title>.pdf                          (a problem folder holds nothing else)
 
 Speed: files are downloaded in parallel (each one retried), and a whole problem folder comes as one zip ("bundle")

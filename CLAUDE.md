@@ -1,7 +1,7 @@
 # C2_MOCK: POSN Camp 2 Practice Judge
 
-A terminal judge that students run on their own machines to practice for the POSN Computer Olympiad (Camp 2, no subtasks). Since v7.0 the sets come in tracks: Track A = 12 exam-level sets x 6 problems
-(`Mock_A01` ... `Mock_A12`, set names A1 ... A12, `--set A3`); Track B = 8 harder
+A terminal judge that students run on their own machines to practice for the POSN Computer Olympiad (Camp 2, no subtasks). Since v7.0 the sets come in tracks: Track A = 14 exam-level sets x 6 problems
+(`Mock_A01` ... `Mock_A14`, set names A1 ... A14, `--set A3`); Track B = 8 harder
 sets x 6 beyond the syllabus (`Mock_B01` ... `Mock_B08`, B1 ... B8, no target scores, progress counted apart). Set keys are strings ("A01"); `judge.py` helpers `set_key` / `set_label` / `set_index` / `track_of` parse them.
 **7.2 is the first release students get** (no student has an older package, so there is no code for older layouts;
 plan `C2_MOCK_SRC/plans/V7_LAYOUT.md`, teacher's override 2026-11-20: no migration). The student package has **one
