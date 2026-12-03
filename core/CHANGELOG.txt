@@ -1,5 +1,28 @@
 POSN Practice Judge - changes
 
+7.7.0  Track B มีเนื้อเรื่องใหม่ 25 ข้อ (ไม่มีฉากโรงเรียนแล้ว) · โจทย์ 6 ข้อมีชื่อใหม่ · เรื่องต่อเข้าโจทย์ชัดขึ้นใน 3 ข้อของ Track A
+     - Track B เป็นโจทย์ชุดยากที่แยกจากเรื่องของ Track A จึงไม่ใช้ฉากโรงเรียน ห้องเรียน ครู นักเรียน ชมรม การสอบ
+       หรืองานโรงเรียน ไม่ใช้ตัวละครของ Track A และไม่ใช้เรื่องในโลกเกม หุ่นยนต์ หรือทัศนศึกษา
+       25 ข้อจึงมีเนื้อเรื่องใหม่ในชีวิตประจำวันของผู้ใหญ่ (และคำในตัวโจทย์ที่ต้องเปลี่ยนตาม):
+         B01/2, B01/4, B01/5, B02/1, B02/2, B02/5, B03/2, B03/4, B03/5, B04/1, B04/2, B04/6, B05/4, B05/6,
+         B06/3, B06/4, B06/5, B06/6, B07/2, B07/5, B08/1, B08/2, B08/4, B08/5, B08/6
+       ตัวโจทย์ ขอบเขต ตัวอย่าง และชุดทดสอบไม่เปลี่ยน
+       Track B is the harder track and keeps its own stories: no school, classroom, teacher, student, club,
+       exam or school event, no Track A character, no game world, robots or field trips. 25 problems have a
+       new everyday adult story (listed above), with the nouns of the definition to match. Problems, limits,
+       samples and tests are unchanged.
+     - โจทย์ 6 ข้อมีชื่อใหม่ ไฟล์ PDF ของข้อนั้นจึงมีชื่อใหม่ ไฟล์โค้ดของคุณอยู่ที่เดิม ไม่ต้องทำอะไร
+         B01/4 รถตู้ศูนย์ผู้สูงอายุสองเที่ยว, B02/5 บัตรตัวเลขของนักมายากล, B03/4 ด่านกันไข้หวัดนก,
+         B04/6 แข่งดับไฟถังน้ำมัน, B08/1 แดงหรือน้ำเงิน, B08/2 คนเก็บใบชา
+       (ชื่อภาษาไทยของ B06/5 และ B07/5 เปลี่ยนด้วย ชื่อไฟล์ไม่เปลี่ยน)
+       6 problems have a new title, so their PDF has a new name (listed above; B06/5 and B07/5 change only
+       their Thai title). Your code file stays where it is.
+     - เรื่องต่อเข้าตัวโจทย์ชัดขึ้นใน A02/3, A02/5 และ A14/2 (เพิ่มหรือแก้ประโยคเชื่อมหนึ่งประโยค) ตัวโจทย์ไม่เปลี่ยน
+       The story now leads into the problem in A02/3, A02/5 and A14/2 (one bridging sentence). Problems are
+       unchanged.
+     - ฝั่งครู: เฉลยและคำอธิบายในโค้ดเฉลยใช้คำตามเนื้อเรื่องปัจจุบัน
+       Teacher side: the editorials and solution comments use the current stories' nouns.
+
 7.6.0  Track A มี 14 ชุด (เพิ่ม A13 และ A14) · โจทย์ใหม่ 12 ข้อ · โจทย์ 8 ข้อย้ายชุด · ถ้อยคำชัดขึ้นใน 14 ข้อ
      - Track A มีชุดใหม่ Mock_A13 และ Mock_A14 รวมเป็น 14 ชุด ชุดละ 6 ข้อ (84 ข้อ)
        Track A has two new sets, Mock_A13 and Mock_A14: 14 sets of 6 problems (84 problems).

@@ -189,9 +189,9 @@ RENAMED = {                         # old English title -> new title, if a probl
     # 7.3 story pass (C2_MOCK_SRC plans/STORY_ALL.md): technique words out of titles, chuuni titles in Track B
     'Two Stacks of Boxes': 'Two Piles of Textbooks',                         # A2/4 (round 2: was 'Two Piles by the Conveyor')
     'Every Window Has Variety': 'Mixed-Flavour Snack Packs',                  # A6/3 (round 2: was 'Variety in Every Snack Pack')
-    "One Card to Fix": "Sealed Combo of the Handmade Deck",                     # B2/5
+    "One Card to Fix": "The Magician's Number Cards",                           # B2/5 (7.3 'Sealed Combo of the Handmade Deck')
     "Ice Rink With Brakes": "Queen of the Rink, Brakes Sold Separately",        # B3/2
-    "Fireballs and Demons": "Fireball Sage of Nine Thousand Deaths",            # B4/6
+    "Fireballs and Demons": "The Barrel Fire Contest",                          # B4/6 (7.3 'Fireball Sage of Nine Thousand Deaths')
     "Nonogram Count": "The AI Swore There Was Only One Answer",                 # B5/1
     "Vanishing Card Pairs": "Seal of the Twin Cards",                           # B6/5
     "Camp Tents": "The Unchosen of the Campsite",                               # B7/5
@@ -262,6 +262,13 @@ RENAMED = {                         # old English title -> new title, if a probl
     'Walks of Exact Length': 'One Last Walk Around School',    # A12/4
     'Cutting the Pearl Necklace': 'Pearl Bracelets Before the Farewell',    # A12/5
     'Print Shop': 'The Friendship Books',    # A12/6
+    # round 3 (2026-12-03, review/round3): Track B has no school setting, no game world, no robots
+    'Two Trips of the School Van': 'Two Trips of the Senior Centre Van',              # B01/4
+    'Sealed Combo of the Handmade Deck': "The Magician's Number Cards",              # B02/5
+    'Splitting the Kingdom': 'Bird Flu Roadblocks',                                  # B03/4
+    'Fireball Sage of Nine Thousand Deaths': 'The Barrel Fire Contest',              # B04/6
+    'Sports Day Colours': 'Red or Blue',                                             # B08/1
+    'Tea-Picking Robots': 'Tea Pickers',                                             # B08/2
 }
 
 

@@ -176,8 +176,8 @@
   "scoring": "all"
  },
  "30": {
-  "title": "แบ่งอาณาจักร",
-  "en": "Splitting the Kingdom",
+  "title": "ด่านกันไข้หวัดนก",
+  "en": "Bird Flu Roadblocks",
   "tier": 0,
   "dir": "Mock_B03/4",
   "samples": 5,
@@ -593,8 +593,8 @@
   "scoring": "all"
  },
  "121": {
-  "title": "รถตู้โรงเรียนสองเที่ยว",
-  "en": "Two Trips of the School Van",
+  "title": "รถตู้ศูนย์ผู้สูงอายุสองเที่ยว",
+  "en": "Two Trips of the Senior Centre Van",
   "tier": 0,
   "dir": "Mock_B01/4",
   "samples": 4,
@@ -609,8 +609,8 @@
   "scoring": "all"
  },
  "123": {
-  "title": "คอมโบผนึกของสำรับทำมือ",
-  "en": "Sealed Combo of the Handmade Deck",
+  "title": "บัตรตัวเลขของนักมายากล",
+  "en": "The Magician's Number Cards",
   "tier": 0,
   "dir": "Mock_B02/5",
   "samples": 5,
@@ -665,8 +665,8 @@
   "scoring": "all"
  },
  "130": {
-  "title": "จอมเวทลูกไฟผู้ตายมาแล้วเก้าพันครั้ง",
-  "en": "Fireball Sage of Nine Thousand Deaths",
+  "title": "แข่งดับไฟถังน้ำมัน",
+  "en": "The Barrel Fire Contest",
   "tier": 0,
   "dir": "Mock_B04/6",
   "samples": 6,
@@ -705,7 +705,7 @@
   "scoring": "all"
  },
  "135": {
-  "title": "ผนึกการ์ดคู่แฝดแห่งห้องเรียน",
+  "title": "ผนึกการ์ดคู่แฝด",
   "en": "Seal of the Twin Cards",
   "tier": 0,
   "dir": "Mock_B06/5",
@@ -729,7 +729,7 @@
   "scoring": "all"
  },
  "138": {
-  "title": "ผู้ไม่ถูกเลือกแห่งค่ายพักแรม",
+  "title": "ผู้ไม่ถูกเลือกแห่งลานกางเต็นท์",
   "en": "The Unchosen of the Campsite",
   "tier": 0,
   "dir": "Mock_B07/5",
@@ -745,16 +745,16 @@
   "scoring": "all"
  },
  "140": {
-  "title": "กีฬาสี",
-  "en": "Sports Day Colours",
+  "title": "แดงหรือน้ำเงิน",
+  "en": "Red or Blue",
   "tier": 0,
   "dir": "Mock_B08/1",
   "samples": 5,
   "scoring": "all"
  },
  "141": {
-  "title": "หุ่นยนต์เก็บใบชา",
-  "en": "Tea-Picking Robots",
+  "title": "คนเก็บใบชา",
+  "en": "Tea Pickers",
   "tier": 0,
   "dir": "Mock_B08/2",
   "samples": 5,
