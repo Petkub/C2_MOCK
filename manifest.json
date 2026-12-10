@@ -621,7 +621,7 @@
 },
 "files": {
 "CHANGELOG.txt": "b3ff20f1c3e858c0660256a988213e16f6b20935669b2ba7f10c6645f66e054b",
-"README.txt": "9a8e977c4d356df3bc4bc75e34d306e4626b5a0466a6404cf63396c44bf97ebd",
+"README.txt": "19935d680c51f055f12153c1906e7a6a22b943c77d4683fa86aeadfe631c5b82",
 "config.json": "ab65287d2a9fe234cb3c1e8055186604d02a5760a219e54c52de2bd250c48c40",
 "include/bits/stdc++.h": "1545f1f4b55b3acb866effca73203f3a9131773f147331cbf4e983ebf36d6cc9",
 "judge.py": "a0bf3cbdbe2285a4b00a904fdfad106a187b362e6f9390801dbd8c50997dc469",
@@ -6671,7 +6671,7 @@
 "student/Mock_A01/6/6_Voting_on_Lunch_Spots.pdf"
 ],
 "Mock_A01/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A01/Mock_A01.pdf": [
@@ -6679,7 +6679,7 @@
 "student/Mock_A01/Mock_A01.pdf"
 ],
 "Mock_A01/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A02/1/1_Boxes_Within_Boxes.pdf": [
@@ -6707,7 +6707,7 @@
 "student/Mock_A02/6/6_Black_and_White_Beads.pdf"
 ],
 "Mock_A02/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A02/Mock_A02.pdf": [
@@ -6715,7 +6715,7 @@
 "student/Mock_A02/Mock_A02.pdf"
 ],
 "Mock_A02/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A03/1/1_Who_Chipped_the_Sword.pdf": [
@@ -6743,7 +6743,7 @@
 "student/Mock_A03/6/6_The_Cooking_Exam.pdf"
 ],
 "Mock_A03/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A03/Mock_A03.pdf": [
@@ -6751,7 +6751,7 @@
 "student/Mock_A03/Mock_A03.pdf"
 ],
 "Mock_A03/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A04/1/1_The_Lava_Level.pdf": [
@@ -6779,7 +6779,7 @@
 "student/Mock_A04/6/6_The_Shuttle_After_the_Concert.pdf"
 ],
 "Mock_A04/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A04/Mock_A04.pdf": [
@@ -6787,7 +6787,7 @@
 "student/Mock_A04/Mock_A04.pdf"
 ],
 "Mock_A04/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A05/1/1_The_Dark_Lords_Wind_Spell.pdf": [
@@ -6815,7 +6815,7 @@
 "student/Mock_A05/6/6_Whose_Road_Gets_Fixed_First.pdf"
 ],
 "Mock_A05/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A05/Mock_A05.pdf": [
@@ -6823,7 +6823,7 @@
 "student/Mock_A05/Mock_A05.pdf"
 ],
 "Mock_A05/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A06/1/1_The_Mopping_Slime.pdf": [
@@ -6851,7 +6851,7 @@
 "student/Mock_A06/6/6_The_Band_at_the_New_Year_Fair.pdf"
 ],
 "Mock_A06/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A06/Mock_A06.pdf": [
@@ -6859,7 +6859,7 @@
 "student/Mock_A06/Mock_A06.pdf"
 ],
 "Mock_A06/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A07/1/1_The_Prophecy_Cups.pdf": [
@@ -6887,7 +6887,7 @@
 "student/Mock_A07/6/6_Forgotten_Password.pdf"
 ],
 "Mock_A07/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A07/Mock_A07.pdf": [
@@ -6895,7 +6895,7 @@
 "student/Mock_A07/Mock_A07.pdf"
 ],
 "Mock_A07/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A08/1/1_The_Dark_Lords_Apprenticeship.pdf": [
@@ -6923,7 +6923,7 @@
 "student/Mock_A08/6/6_The_Weekend_Ride.pdf"
 ],
 "Mock_A08/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A08/Mock_A08.pdf": [
@@ -6931,7 +6931,7 @@
 "student/Mock_A08/Mock_A08.pdf"
 ],
 "Mock_A08/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A09/1/1_The_Goddesss_Game.pdf": [
@@ -6959,7 +6959,7 @@
 "student/Mock_A09/6/6_Cups_for_Teachers_Day.pdf"
 ],
 "Mock_A09/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A09/Mock_A09.pdf": [
@@ -6967,7 +6967,7 @@
 "student/Mock_A09/Mock_A09.pdf"
 ],
 "Mock_A09/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A10/1/1_The_Dark_Lords_Skill_Tree.pdf": [
@@ -6995,7 +6995,7 @@
 "student/Mock_A10/6/6_The_Signed_Card.pdf"
 ],
 "Mock_A10/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A10/Mock_A10.pdf": [
@@ -7003,7 +7003,7 @@
 "student/Mock_A10/Mock_A10.pdf"
 ],
 "Mock_A10/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A11/1/1_Drawing_Borders_After_the_Truce.pdf": [
@@ -7031,7 +7031,7 @@
 "student/Mock_A11/6/6_The_Brightest_Lantern.pdf"
 ],
 "Mock_A11/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A11/Mock_A11.pdf": [
@@ -7039,7 +7039,7 @@
 "student/Mock_A11/Mock_A11.pdf"
 ],
 "Mock_A11/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A12/1/1_LightningCut_Roads.pdf": [
@@ -7067,7 +7067,7 @@
 "student/Mock_A12/6/6_The_Friendship_Books.pdf"
 ],
 "Mock_A12/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A12/Mock_A12.pdf": [
@@ -7075,7 +7075,7 @@
 "student/Mock_A12/Mock_A12.pdf"
 ],
 "Mock_A12/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A13/1/1_The_Army_That_Never_Fought.pdf": [
@@ -7103,7 +7103,7 @@
 "student/Mock_A13/6/6_Night_Watch_Before_the_Castle.pdf"
 ],
 "Mock_A13/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A13/Mock_A13.pdf": [
@@ -7111,7 +7111,7 @@
 "student/Mock_A13/Mock_A13.pdf"
 ],
 "Mock_A13/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_A14/1/1_The_Last_Wheel.pdf": [
@@ -7139,7 +7139,7 @@
 "student/Mock_A14/6/6_Closing_Time_at_the_Night_Market.pdf"
 ],
 "Mock_A14/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_A14/Mock_A14.pdf": [
@@ -7147,7 +7147,7 @@
 "student/Mock_A14/Mock_A14.pdf"
 ],
 "Mock_A14/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B01/1/1_Trimming_the_Hedge.pdf": [
@@ -7175,7 +7175,7 @@
 "student/Mock_B01/6/6_Tour_Around_the_Courtyard.pdf"
 ],
 "Mock_B01/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B01/Mock_B01.pdf": [
@@ -7183,7 +7183,7 @@
 "student/Mock_B01/Mock_B01.pdf"
 ],
 "Mock_B01/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B02/1/1_Star_Flares.pdf": [
@@ -7211,7 +7211,7 @@
 "student/Mock_B02/6/6_The_Longest_Ride.pdf"
 ],
 "Mock_B02/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B02/Mock_B02.pdf": [
@@ -7219,7 +7219,7 @@
 "student/Mock_B02/Mock_B02.pdf"
 ],
 "Mock_B02/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B03/1/1_Gallery_Arrangement_Number.pdf": [
@@ -7247,7 +7247,7 @@
 "student/Mock_B03/6/6_Four_Badges.pdf"
 ],
 "Mock_B03/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B03/Mock_B03.pdf": [
@@ -7255,7 +7255,7 @@
 "student/Mock_B03/Mock_B03.pdf"
 ],
 "Mock_B03/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B04/1/1_Rolling_Block.pdf": [
@@ -7283,7 +7283,7 @@
 "student/Mock_B04/6/6_The_Barrel_Fire_Contest.pdf"
 ],
 "Mock_B04/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B04/Mock_B04.pdf": [
@@ -7291,7 +7291,7 @@
 "student/Mock_B04/Mock_B04.pdf"
 ],
 "Mock_B04/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B05/1/1_The_AI_Swore_There_Was_Only_One_Answer.pdf": [
@@ -7319,7 +7319,7 @@
 "student/Mock_B05/6/6_Stage_Backdrops.pdf"
 ],
 "Mock_B05/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B05/Mock_B05.pdf": [
@@ -7327,7 +7327,7 @@
 "student/Mock_B05/Mock_B05.pdf"
 ],
 "Mock_B05/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B06/1/1_Nearest_Shop_With_Updates.pdf": [
@@ -7355,7 +7355,7 @@
 "student/Mock_B06/6/6_Honey_Rounds.pdf"
 ],
 "Mock_B06/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B06/Mock_B06.pdf": [
@@ -7363,7 +7363,7 @@
 "student/Mock_B06/Mock_B06.pdf"
 ],
 "Mock_B06/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B07/1/1_Weighted_Zigzag.pdf": [
@@ -7391,7 +7391,7 @@
 "student/Mock_B07/6/6_Introductions_Before_Moving_Out.pdf"
 ],
 "Mock_B07/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B07/Mock_B07.pdf": [
@@ -7399,7 +7399,7 @@
 "student/Mock_B07/Mock_B07.pdf"
 ],
 "Mock_B07/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Mock_B08/1/1_Red_or_Blue.pdf": [
@@ -7427,7 +7427,7 @@
 "student/Mock_B08/6/6_Member_Codes.pdf"
 ],
 "Mock_B08/Makefile": [
-"2075d229b19f127520774fd58e4749562a2c226fee4d318f62cb13d3aa671231",
+"3278e301f76669b85fe8ba161b58cf83dc6a3e1d244087b074df3472c59c6846",
 "student/set_files/Makefile"
 ],
 "Mock_B08/Mock_B08.pdf": [
@@ -7435,7 +7435,7 @@
 "student/Mock_B08/Mock_B08.pdf"
 ],
 "Mock_B08/judge.bat": [
-"75fc7d706d1ffa2cf039cdb3c8fabcb9e64f87d18362c8999ba60e8dd1b0291a",
+"0ef172de48ee64921ffa3255df08c98904cdf24d5c5891fe017a1a14bb1858d3",
 "student/set_files/judge.bat"
 ],
 "Progress.md": [
@@ -7443,7 +7443,7 @@
 "student/Progress.md"
 ],
 "README.txt": [
-"2479f0c9010edd4aaa87550e15b7b2a8a3eddf3ead8c2dba82f8ac3c6725c6cd",
+"51832f46956fde53166f7c4da9837f5dffcd7146104c1f94a3bf27c48f449075",
 "student/README.txt"
 ]
 },
