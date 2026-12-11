@@ -115,8 +115,8 @@ POSN Practice Judge - changes
      ชุด A01 ข้อ 1 มีชื่อและเนื้อเรื่องใหม่ (โจทย์เหมือนเดิมทุกอย่าง): "เกิดใหม่เป็นจอมมาร ก่อนยึดครองโลกด้วยพลัง 999999999"
      ไฟล์โจทย์ของข้อนี้คือ Mock_A01/1/1_Dark_Lord_Power_999999999.pdf. Mock_A01/1 has a new title and story (the
      problem is unchanged): "Reincarnated as a Dark Lord Before Taking Over the World with Power 999999999".
-7.1  แทนโจทย์ Track A 21 ข้อด้วยโจทย์ใหม่ที่คุณภาพสูงกว่า (ข้อเดิมซ้ำกับโจทย์ที่มีเฉลยเผยแพร่แล้ว เช่น NOI Singapore,
-     CSES, AtCoder): A1/3, A1/4, A2/3, A2/5, A3/1, A3/2, A4/2, A4/6, A5/4, A6/1, A6/5, A7/6, A8/5, A8/6, A9/1, A9/3,
+7.1  แทนโจทย์ Track A 21 ข้อด้วยโจทย์ใหม่ที่คุณภาพสูงกว่า: A1/3, A1/4, A2/3, A2/5, A3/1, A3/2, A4/2, A4/6,
+     A5/4, A6/1, A6/5, A7/6, A8/5, A8/6, A9/1, A9/3,
      A9/5, A10/5, A10/6, A11/6, A12/3; ชุดทดสอบแข็งขึ้นใน A2/2, A3/4, A3/6, A6/4, A7/3, A10/3, A11/3, A12/4.
      Boxes Within Boxes ย้ายจาก A2/3 เป็น A2/2 (เรียงตามความยาก; ไฟล์ของคุณย้ายตามไปด้วย);
      A11/3 ขอบเขตใหม่ Q <= 200 000 และผลรวม t <= 1 000 000. Track B ไม่เปลี่ยน.
@@ -124,22 +124,22 @@ POSN Practice Judge - changes
      (Mock_A01/old/3_<Title>.cpp) and an empty starter for the new problem takes its place; nothing you wrote
      is deleted or overwritten.
 7.0  แบ่งเป็น 2 ชุด: Track A ระดับข้อสอบจริง 12 ชุด (Mock_A01 ... Mock_A12) และ Track B ยาก/เกินหลักสูตร 8 ชุด (Mock_B01 ... Mock_B08);
-     Track B: โจทย์ใหม่ 24 ข้อ (ดัดแปลงจาก USACO 15, NOI Singapore 6, UVa 3), ข้อเดิมจากชุด 2-13 อีก 22 ข้อ และจากคลังโจทย์ 2 ข้อ
+     Track B: โจทย์ใหม่ 24 ข้อ, ข้อเดิมจากชุด 2-13 อีก 22 ข้อ และจากคลังโจทย์ 2 ข้อ
      (บางข้อมีชุดทดสอบใหม่หรือขอบเขตข้อมูลใหญ่ขึ้น); ไม่มีคะแนนเป้าหมาย; ความคืบหน้านับแยกจาก Track A;
-     โจทย์ใหม่ใน Track A 33 ข้อ (ดัดแปลงจาก NOI Singapore 13 ข้อ, ข้อใหม่ 16 ข้อ, จากคลังโจทย์ 4 ข้อ);
+     โจทย์ใหม่ใน Track A 33 ข้อ;
      ตัดโจทย์ implementation ที่มีกฎรูปแบบข้อมูลเยอะออก 5 ข้อ; ตัวอย่างในโจทย์เหลือข้อละ 4 ชุด (ชุดที่ 5 เดิมเป็นชุดทดสอบลับ);
-     รูปแบบเอกสารโจทย์ใหม่ (แบบ NOI: เว้นระยะชัด ตารางตัวอย่างเดียว); หน้าปกและ judge ไม่แสดงระดับความยากของโจทย์.
+     รูปแบบเอกสารโจทย์ใหม่ (เว้นระยะชัด ตารางตัวอย่างเดียว); หน้าปกและ judge ไม่แสดงระดับความยากของโจทย์.
      Sets are now named A1 ... A12 (folders Mock_A01 ...; judge.py --set A3, problem A3-5); the progress view
      counts Track A and Track B (B1 ... B8) apart. Your written .cpp files move with their problems to the new folders (the judge lists
      every move); a file of a problem that is in neither track goes to that old folder's old/ subfolder; an old folder with
      nothing of yours left is removed, otherwise it keeps README_MOVED.txt. Nothing you wrote is deleted.
 6.1  Mock sets 9-12, a little harder than set 8, with Fenwick tree, segment tree and tree problems (and more
      grid BFS, backtracking and interval DP). Set 4 problem 5 and set 8 problem 5 are new problems; in set 4 the
-     old problem 5 (Hills in View) is now problem 6. Set 9 problem 3, set 11 problem 4 and set 12 problem 6 are
-     new. Set 9 problem 6, set 10 problem 5 and set 12 problem 4 are new (adapted from Singapore NOI).
+     old problem 5 (Hills in View) is now problem 6. Set 9 problems 3 and 6, set 10 problem 5, set 11 problem 4
+     and set 12 problems 4 and 6 are new.
      Makefile: `make 6` now judges problem 6.
      ชุดเสริม (Mock 13): 7 ข้อที่ใช้เทคนิคเกินหลักสูตรค่าย 2 ย้ายมาจากชุด 1, 3, 6, 8 (ไฟล์ของนักเรียนย้ายตามไปด้วย)
-     ข้อใหม่ในชุดหลัก: 1/6, 3/4, 5/2, 8/2, 8/3, 8/4 (ดัดแปลงจาก NOI Singapore); 3/6, 6/5, 7/3 (จากคลังโจทย์)
+     ข้อใหม่ในชุดหลัก: 1/6, 3/4, 3/6, 5/2, 6/5, 7/3, 8/2, 8/3, 8/4
      ตัดออก: Quoted Records (5/2) และ LCM of Every Prefix (7/3); ไฟล์ของนักเรียนอยู่ในโฟลเดอร์ old/
      หน้าปก: เกณฑ์คะแนน 3 ระดับ, README: ลำดับชุดที่แนะนำ
      ชุด 1 เรียงใหม่: ข้อใหม่ (Playable Stage Ranges) เป็นข้อ 3; Spreadsheet With Loops, Print Shop และ Dishes That

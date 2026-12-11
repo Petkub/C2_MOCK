@@ -620,7 +620,7 @@
 ]
 },
 "files": {
-"CHANGELOG.txt": "ed3d45d6d42903cdbe5e95a96b1a982a6514b17aa00d3bb2fa8eaf02a37571e5",
+"CHANGELOG.txt": "d04c75841e8b9bf9099a97d1dd9ee18f5898961709639de98dea5f81f7915f1c",
 "README.txt": "19935d680c51f055f12153c1906e7a6a22b943c77d4683fa86aeadfe631c5b82",
 "config.json": "ab65287d2a9fe234cb3c1e8055186604d02a5760a219e54c52de2bd250c48c40",
 "include/bits/stdc++.h": "1545f1f4b55b3acb866effca73203f3a9131773f147331cbf4e983ebf36d6cc9",
