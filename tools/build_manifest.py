@@ -209,7 +209,7 @@ RENAMED = {                         # old English title -> new title, if a probl
     'Balloon Pumps': 'The Valentine Balloon Booth',    # A03/2
     'Spare Drone Batteries': 'Power Banks at the DnD Table',    # A03/3
     'Ruler With Few Marks': 'Minimal Rulers',    # A03/4
-    'Diamond Sprinklers': 'The Wettest Spot in Line',    # A03/5
+    'Diamond Sprinklers': 'Watered by at Least T Sprinklers',    # A03/5 (7.5 'The Wettest Spot in Line'; 7.8 A14/4)
     'Dishes That Cool Down': 'The Cooking Exam',    # A03/6
     'Free Stalls Around the Market': 'Side-by-Side Stalls',    # A04/2
     'Placing the Health Stations': 'The Mini-Marathon First-Aid Point',    # A04/3
@@ -261,7 +261,7 @@ RENAMED = {                         # old English title -> new title, if a probl
     'Sports Day Photo Line': 'The Last Sports Day Photo',    # A12/3
     'Walks of Exact Length': 'One Last Walk Around School',    # A12/4
     'Cutting the Pearl Necklace': 'Pearl Bracelets Before the Farewell',    # A12/5
-    'Print Shop': 'The Friendship Books',    # A12/6
+    'Print Shop': 'The Print Shop Rush',    # A12/6 (7.5 'The Friendship Books'; 7.8 A12/3)
     # round 3 (2026-12-03, review/round3): Track B has no school setting, no game world, no robots
     'Two Trips of the School Van': 'Two Trips of the Senior Centre Van',              # B01/4
     'Sealed Combo of the Handmade Deck': "The Magician's Number Cards",              # B02/5
@@ -269,6 +269,9 @@ RENAMED = {                         # old English title -> new title, if a probl
     'Fireball Sage of Nine Thousand Deaths': 'The Barrel Fire Contest',              # B04/6
     'Sports Day Colours': 'Red or Blue',                                             # B08/1
     'Tea-Picking Robots': 'Tea Pickers',                                             # B08/2
+    # 7.8.0 MOCK_A_FIX (C2_MOCK_SRC plans/MOCK_A_FIX.md): same problems, new titles
+    'The Wettest Spot in Line': 'Watered by at Least T Sprinklers',    # id 69, A14/5 -> A14/4
+    'The Friendship Books': 'The Print Shop Rush',    # id 4, A12/6 -> A12/3
 }
 
 

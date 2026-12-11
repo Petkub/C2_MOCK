@@ -1,105 +1,103 @@
-# Writes tests/NN.in for this problem. Samples first (01..04, 05 is a hidden ordinary test), then hidden tests.
+# Writes tests/NN.in for this problem. Samples first (01..04), then hidden tests.
+# Count triples i < j < k with a_i < a_j < a_k (strict; equal views never count).
+# Hidden tests: tiny edge cases and small/medium ones for brute.cpp, then max tests (N = 200 000): distinct values,
+# sorted / reverse / all equal, many duplicates (values 1..2 up to 1..1000, sorted runs, pairs), shapes.
+# Most max tests have an answer above 2^31 and some j with L_j * R_j above 2^31.
 import os, random
 
-random.seed(17004)
-rnd = random.random
-NMAX = 100000
-ALPHA = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+random.seed(80421)
+MAXN, MAXV = 200000, 10 ** 9
 tests = []
 
 
 def ri(a, b):
-    return a + int(rnd() * (b - a + 1))
+    return random.randint(a, b)
 
 
-def pick(seq):
-    return seq[int(rnd() * len(seq))]
+def add(a):
+    n = len(a)
+    assert 1 <= n <= MAXN and all(1 <= x <= MAXV for x in a)
+    tests.append(f"{n}\n" + " ".join(map(str, a)) + "\n")
 
 
-def shuffle(a):
-    for i in range(len(a) - 1, 0, -1):
-        j = int(rnd() * (i + 1))
-        a[i], a[j] = a[j], a[i]
-    return a
+def rand(n, hi):
+    return [ri(1, hi) for _ in range(n)]
 
 
-def sample_chars(k):
-    """k different characters"""
-    return shuffle(list(ALPHA))[:k]
+def spread(a):
+    """map the values to random larger ones keeping order and equality (looks like real view counts)"""
+    vals = sorted(set(a))
+    big = sorted(random.sample(range(1, MAXV + 1), len(vals)))
+    m = dict(zip(vals, big))
+    return [m[x] for x in a]
 
 
-def add(L, codes):
-    n = len(codes)
-    assert 1 <= n <= NMAX and 2 <= L <= 6
-    assert all(len(c) == L and all(ch in ALPHA for ch in c) for c in codes)
-    tests.append(f"{n} {L}\n" + "".join(c + "\n" for c in codes))
+# samples
+add([300, 100, 400, 200, 500, 250])
+add([600, 300, 400, 800, 900, 100, 500, 300])
+add([2380, 4096, 120, 512, 1024, 350, 780, 1500, 2380, 120])
+add([15, 42, 87, 130, 264, 509, 1024, 2048, 9999])
 
+# hidden: tiny and small (brute checks these)
+add([7])
+add([1000000000, 1])
+add([5, 5, 5])
+add([1, 2, 3])
+add([1, 1000000000, 1000000000])
+add(rand(15, 3))
+add(rand(50, 5))
+add(spread(rand(300, 20)))
+add(rand(800, MAXV))
+add(rand(1500, 50))
+add([i // 2 + 1 for i in range(2000)])                        # 1 1 2 2 3 3 ...
+add([MAXV] * 2000)
 
-def per_position(n, L, sizes):
-    """position p uses only sizes[p] characters"""
-    al = [sample_chars(k) for k in sizes]
-    return ["".join(pick(al[p]) for p in range(L)) for _ in range(n)]
+# max tests
+N = MAXN
+add(rand(N, MAXV))                                            # (almost) distinct values
+p = list(range(1, N + 1))
+random.shuffle(p)
+add(p)                                                        # a permutation
+add(sorted(random.sample(range(1, MAXV + 1), N)))             # strictly increasing: the answer is N(N-1)(N-2)/6
+add(sorted(random.sample(range(1, MAXV + 1), N), reverse=True))   # strictly decreasing: 0
+add([MAXV] * N)                                               # all equal: 0
+add(rand(N, 2))
+add(rand(N, 3))
+add(spread(rand(N, 10)))
+add(rand(N, 100))
+add(spread(rand(N, 1000)))
+add(sorted(rand(N, 1000)))                                    # non-decreasing with long runs of equal values
+add([i // 2 + 1 for i in range(N)])                           # every value twice, increasing
+a = []
+v = 0
+while len(a) < N:                                             # increasing runs of 1..5 equal values, big values
+    v += ri(1, 9000)
+    a += [v] * ri(1, 5)
+add(a[:N])
+a = list(range(1, N + 1))
+for _ in range(N // 20):                                      # nearly increasing, with ties
+    i = ri(0, N - 1)
+    a[i] = max(1, a[i] + ri(-50, 50))
+add(a)
+a = []
+for b in range(400):                                          # 400 blocks of 500: within a block falling, blocks rise
+    a += sorted([b * 1000 + ri(1, 600) for _ in range(500)], reverse=True)
+add(a)
+h = N // 2                                                    # rise then fall
+add(sorted(rand(h, 10 ** 6)) + sorted(rand(N - h, 10 ** 6), reverse=True))
+add(sorted(rand(h, 10 ** 6), reverse=True) + sorted(rand(N - h, 10 ** 6)))   # fall then rise
+add([random.choice((1, 500000000, MAXV)) for _ in range(N)])  # only three values
+a = [0] * N
+for i in range(N // 2):                                       # two interleaved rising sequences that meet in ties
+    a[2 * i] = i + 1
+    a[2 * i + 1] = i // 2 + 1
+add(a)
+add(rand(N, N // 2))                                          # each value about twice
 
-
-def clustered(n, L, centres, change):
-    """codes made from a few centres by changing up to `change` random positions"""
-    base = ["".join(pick(ALPHA) for _ in range(L)) for _ in range(centres)]
-    out = []
-    for _ in range(n):
-        c = list(pick(base))
-        for _ in range(ri(0, change)):
-            c[ri(0, L - 1)] = pick(ALPHA)
-        out.append("".join(c))
-    return out
-
-
-def random_codes(n, L):
-    return ["".join(pick(ALPHA) for _ in range(L)) for _ in range(n)]
-
-
-# ---- samples (no repeated code)
-add(4, ["1234", "1294", "5294", "12AB", "7734"])
-add(2, ["A1", "B2", "A2", "C3", "B1"])
-add(3, ["XY7", "XZ7", "QZ7", "XY8", "QY9", "AZ8", "XQ8"])
-add(6, ["2024M6", "2025M6", "2B24M6", "ROOM61", "2025N7", "RXAM61"])
-# ---- hidden, ordinary (codes may repeat)
-add(3, ["K9P", "K9P", "K2P", "A2P", "K9Q", "A9Q", "K2Q", "A2P", "Z9P", "K9P"])
-
-# ---- small hidden tests (checked by brute force)
-add(2, ["7Q"])
-add(6, ["ABCDEF", "ABCDEF"])                              # the same code twice: 0 pairs
-add(5, ["00000", "00110"])
-add(2, per_position(60, 2, [3, 3]))
-add(3, per_position(300, 3, [2, 4, 3]))
-add(6, per_position(2000, 6, [2, 3, 1, 2, 3, 2]))
-add(4, clustered(3000, 4, 40, 2))
-add(5, clustered(3000, 5, 20, 3))
-add(6, clustered(2500, 6, 10, 2) + ["ZZZZZZ"] * 30)
-
-# ---- middle-sized hidden tests
-add(4, per_position(20000, 4, [5, 4, 6, 3]))
-add(6, clustered(20000, 6, 60, 3))
-
-# ---- big hidden tests
-N = NMAX
-add(2, random_codes(N, 2))                                  # about 4.7 * 10^9 pairs
-add(2, per_position(N, 2, [36, 30]))
-add(3, per_position(N, 3, [4, 5, 6]))                       # many repeated codes
-add(3, random_codes(N, 3))
-add(4, per_position(N, 4, [3, 8, 2, 10]))
-add(4, clustered(N, 4, 300, 2))
-add(5, per_position(N, 5, [6, 6, 1, 6, 6]))                 # one position never changes
-add(5, clustered(N, 5, 100, 3))
-add(6, per_position(N, 6, [4, 1, 5, 1, 6, 3]))
-add(6, per_position(N, 6, [3, 3, 3, 3, 3, 3]))
-add(6, clustered(N, 6, 50, 2))
-add(6, clustered(N, 6, 1000, 4))
-add(6, random_codes(N, 6))
-add(6, ["Q7Q7Q7"] * N)                                      # every code the same: 0 pairs
-add(6, shuffle(["ABC123"] * (N // 2) + ["ABX193"] * (N // 2)))   # 2.5 * 10^9 pairs
-add(5, shuffle(["MOCK8"] * 40000 + ["MOCK9"] * 30000 + ["MOXK9"] * 30000))
-add(6, per_position(N, 6, [36, 2, 2, 2, 2, 36]))
-
+assert 30 <= len(tests) <= 40
+for t in tests:
+    assert t.endswith("\n") and "  " not in t and " \n" not in t
+assert sum(len(t) for t in tests) <= 40 * 10 ** 6
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

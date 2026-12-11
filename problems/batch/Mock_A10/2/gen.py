@@ -1,269 +1,97 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
 import os, random
 
-random.seed(2011)
-MAXN, MAXM, MAXLEN, MAXTOTAL = 100000, 8000, 20, 1000000
-LET = "abcdefghijklmnopqrstuvwxyz"
-tests = []
+random.seed(1201350)
 rnd = random.random
+MAXRC, MAXA = 400, 10 ** 9
+tests = []
 
 
 def ri(a, b):
-    """random integer in [a, b] (only rnd(), so every Python version gives the same tests)"""
     return a + int(rnd() * (b - a + 1))
 
 
-def pick(seq):
-    return seq[int(rnd() * len(seq))]
+def add(g):
+    r, c = len(g), len(g[0])
+    assert 1 <= r <= MAXRC and 1 <= c <= MAXRC
+    assert all(len(row) == c and all(-MAXA <= x <= MAXA for x in row) for row in g)
+    tests.append(f"{r} {c}\n" + "".join(" ".join(map(str, row)) + "\n" for row in g))
 
 
-def shuffle(a):
-    for i in range(len(a) - 1, 0, -1):
-        j = ri(0, i)
-        a[i], a[j] = a[j], a[i]
+def rand_grid(r, c, lo, hi):
+    return [[ri(lo, hi) for _ in range(c)] for _ in range(r)]
 
 
-TABLE = {}
+def mixed(r, c, big, p_neg):
+    """values in [-big, big], negative with probability p_neg"""
+    return [[(-1 if rnd() < p_neg else 1) * ri(0, big) for _ in range(c)] for _ in range(r)]
 
 
-def table(alpha):
-    """all words of length c over the first alpha letters, c as large as keeps the table under 5 * 10^5"""
-    if alpha not in TABLE:
-        c = 1
-        while alpha ** (c + 1) <= 500000:
-            c += 1
-        t = [""]
-        for _ in range(c):
-            t = [w + ch for w in t for ch in LET[:alpha]]
-        TABLE[alpha] = (c, t)
-    return TABLE[alpha]
-
-
-def word(L, alpha=26):
-    """random word of length L over the first alpha letters (one rnd() gives two pieces of the table)"""
-    c, t = table(alpha)
-    n = len(t)
-    if L <= 2 * c:
-        x = int(rnd() * n * n)
-        return (t[x // n] + t[x % n])[:L]
-    need = (L + c - 1) // c
-    parts = []
-    while need >= 2:
-        x = int(rnd() * n * n)
-        parts.append(t[x // n])
-        parts.append(t[x % n])
-        need -= 2
-    if need:
-        parts.append(t[int(rnd() * n)])
-    return "".join(parts)[:L]
-
-
-def add(dic, text):
-    n, m = len(dic), len(text)
-    assert 1 <= n <= MAXN and 1 <= m <= MAXM
-    assert len(set(dic)) == n
-    allw = dic + text
-    assert min(map(len, allw)) >= 1 and max(map(len, allw)) <= MAXLEN
-    assert sum(map(len, allw)) <= MAXTOTAL
-    assert set("".join(allw)) <= set(LET)
-    tests.append(f"{n} {m}\n" + " ".join(dic) + "\n" + " ".join(text) + "\n")
-
-
-DICTS = {}
-
-
-def make_dict(n, lens, alpha=26, extra=()):
-    """n distinct words, lengths drawn from lens; words of extra come first (big lists are reused, as copies)"""
-    key = (n, tuple(lens), alpha, tuple(extra))
-    if n >= 50000 and key in DICTS:
-        return DICTS[key][:]
-    seen = set(extra)
-    dic = list(extra)
-    tries = 0
-    nl = len(lens)
-    while len(dic) < n:
-        w = word(lens[int(rnd() * nl)], alpha)
-        tries += 1
-        assert tries < 50 * n + 1000
-        if w not in seen:
-            seen.add(w)
-            dic.append(w)
-    if n >= 50000:
-        DICTS[key] = dic[:]
-    return dic
-
-
-def slip(w):
-    """swap one pair of different neighbouring letters (w itself if there is none)"""
-    L = len(w)
-    if L < 2:
-        return w
-    for _ in range(4):
-        j = int(rnd() * (L - 1))
-        if w[j] != w[j + 1]:
-            return w[:j] + w[j + 1] + w[j] + w[j + 2:]
-    js = [j for j in range(L - 1) if w[j] != w[j + 1]]
-    if not js:
-        return w
-    j = pick(js)
-    return w[:j] + w[j + 1] + w[j] + w[j + 2:]
-
-
-def far(w):
-    """swap two different letters that are not neighbours (w itself if impossible)"""
-    L = len(w)
-    for _ in range(10):
-        if L < 3:
-            break
-        i = ri(0, L - 3)
-        j = ri(i + 2, L - 1)
-        if w[i] != w[j]:
-            c = list(w)
-            c[i], c[j] = c[j], c[i]
-            return "".join(c)
-    return w
-
-
-def text_of(dic, budget, mix, lens=None, alpha=26, maxm=MAXM):
-    """text words until about budget letters: mix = list of (integer weight, kind)"""
-    kinds = [kind for p, kind in mix for _ in range(p)]
-    nk, nd = len(kinds), len(dic)
-    text, used = [], 0
-    while len(text) < maxm:
-        kind = kinds[int(rnd() * nk)]
-        if kind == "rand":
-            w = word(pick(lens), alpha)
-        else:
-            w = dic[int(rnd() * nd)]
-            if kind == "slip":
-                w = slip(w)
-            elif kind == "far":
-                w = far(w)
-            elif kind == "two":
-                w = slip(slip(w))
-        used += len(w)
-        if used > budget:
-            break
-        text.append(w)
-    return text
-
-
-def dict_chars(dic):
-    return sum(len(w) for w in dic)
+def bad_rows(r, c, big, rows, depth):
+    """mostly positive grid; the given rows are almost all strongly negative, with a few cheap holes"""
+    g = [[ri(0, big) for _ in range(c)] for _ in range(r)]
+    for i in rows:
+        for j in range(c):
+            g[i][j] = -ri(depth // 2, depth)
+        for _ in range(max(1, c // 50)):
+            g[i][ri(0, c - 1)] = -ri(0, depth // 4)
+    return g
 
 
 # samples
-add("the cat sat on a mat".split(), "teh cat sta no a dog mta".split())
-add("ant tan at".split(), "nat tna ta at tan ant".split())
-add("dear dare friend i read your card".split(), "daer freind i raed yuor card tow times".split())
-add("we go to the zoo on sunday".split(), "ew og ot hte zoo on sunady ta".split())
-add("table black stable cable".split(), "talbe balck stalbe cbale tabel lbock table".split())
-
-# hidden: small hand-made (a tie inside one family of anagrams; words whose swap is also in the list)
-add("dare dear read".split(), "daer raed ared dera".split())
-add("i a no on is si to".split(), "on i so no ti a si ot".split())
-
+add([[3, -1, 2, 5], [-4, 6, -8, -2], [-3, -9, -7, 4], [1, 3, -2, 2]])
+add([[1, 4, 2], [5, 1, 1], [2, 3, 6], [4, 1, 2], [1, 7, 3]])
+add([[2, -3, 4, 1, -6], [-5, 2, -1, -4, 3], [7, 1, -8, 2, 0], [-2, -6, 3, 5, -1],
+     [4, -3, -9, 1, 2], [-1, 8, 2, -7, 6]])
+add([[-5], [-7], [-2]])
+add([[12, -30, 7, 25, -4, 9], [-18, 5, -11, -26, 14, -3], [21, -9, 16, 3, -20, 8],
+     [-6, -27, 4, 19, -12, 11], [10, 2, -15, -8, 23, -5]])
 # hidden: small (brute checks these)
-add(["a"], ["a"])
-add(["ab"], ["ba", "ab", "a", "b", "aab"])
-abc = [x + y + z for x in "abc" for y in "abc" for z in "abc"]
-words3 = ["a", "b", "c"] + [x + y for x in "abc" for y in "abc"] + abc
-for seed in (1, 2, 3):
-    random.seed(seed)
-    d = [w for w in words3 if rnd() < 0.4] or ["a"]
-    add(d, words3[:])
-random.seed(7)
-for n, lens, alpha, m in [(100, [4, 5, 6], 2, 600), (500, [5, 6], 3, 1500),
-                          (1500, list(range(1, 9)), 4, 2000), (2000, [6, 7, 8], 26, 3000),
-                          (800, [8, 9, 10, 11], 2, 2500)]:
-    d = make_dict(n, lens, alpha)
-    shuffle(d)
-    t = text_of(d, 10 ** 6, [(2, "exact"), (4, "slip"), (1, "far"), (1, "two"), (2, "rand")], lens, alpha, m)
-    add(d, t)
-
+add([[ri(-9, 9)]])
+add([[-3, 4], [5, -2]])
+add(rand_grid(13, 1, -20, 20))
+add(mixed(13, 5, 1000, 0.6))
+add(rand_grid(11, 7, 1, 30))                                  # all positive: no jump
+add(bad_rows(13, 6, 40, [3, 8], 500))                         # two bad rows: one jump is not enough
+add(rand_grid(12, 4, -1000, -1))                              # all negative
+add([[ri(-5, 5) for _ in range(MAXRC)]])                      # one row
 # hidden: big
-MIX = [(3, "exact"), (4, "slip"), (1, "far"), (1, "two"), (1, "rand")]
+R = C = MAXRC
+add(mixed(R, C, MAXA, 0.5))
+add(mixed(R, C, MAXA, 0.7))
+add(mixed(R, C, MAXA, 0.3))
+add(rand_grid(R, C, 0, MAXA))                                 # no jump, answer > 2^31
+add(rand_grid(R, C, -MAXA, -MAXA // 2))                      # all strongly negative
+add([[MAXA] * C for _ in range(R)])
+add([[-MAXA] * C for _ in range(R)])
+add(bad_rows(R, C, MAXA, [150], MAXA))                        # one bad row: jump over it
+add(bad_rows(R, C, MAXA // 10, [40, 41, 200, 330, 331, 332], MAXA))
+add(bad_rows(R, C, MAXA, list(range(5, R - 1, 7)), MAXA))     # many bad rows
+add(mixed(R, C, 1000, 0.55))
+add(mixed(R, C, 10 ** 6, 0.45))
+add(mixed(R, C, MAXA, 0.6))
+add(mixed(R, C, 10 ** 5, 0.15))                               # few negatives
+add(rand_grid(R, 1, -MAXA, MAXA))                             # one column
+add(rand_grid(R, 3, -MAXA, MAXA))
+add(rand_grid(2, C, -MAXA, MAXA))                             # two rows: no jump possible
+add(rand_grid(3, C, -MAXA, MAXA))
+g = rand_grid(R, C, 0, 10 ** 6)
+for j in range(C):
+    g[R - 2][j] = -MAXA                                       # the jump must end on the last row
+add(g)
+g = rand_grid(R, C, 0, 10 ** 6)
+for j in range(C):
+    g[1][j] = -MAXA                                           # the jump must start on the first row
+add(g)
+g = rand_grid(R, C, 0, MAXA)
+g[0] = [-ri(MAXA // 2, MAXA) for _ in range(C)]               # the first row is strongly negative but must be used
+add(g)
+g = mixed(R, C, MAXA, 0.4)
+g[0] = [-ri(MAXA // 2, MAXA) for _ in range(C)]               # the same with a mixed grid
+add(g)
 
-
-def big_random(n, lens, alpha, mix=MIX, maxm=MAXM):
-    d = make_dict(n, lens, alpha)
-    shuffle(d)
-    t = text_of(d, MAXTOTAL - dict_chars(d), mix, lens, alpha, maxm)
-    return d, t
-
-
-def pairs_dict(n, L):
-    """n / 2 words together with one slip of each (both in the list)"""
-    d, seen = [], set()
-    while len(d) < n - 1:
-        w = word(L)
-        v = slip(w)
-        if w != v and w not in seen and v not in seen:
-            seen.update((w, v))
-            d += [w, v]
-    shuffle(d)
-    return d
-
-
-def same_letter_text():
-    d = make_dict(80000, [10], 26, extra=["a" * k for k in range(1, 21, 2)] + ["ab" * 5, "ba" * 5])
-    shuffle(d)
-    t = []
-    used = dict_chars(d)
-    while True:
-        k = ri(1, 20)
-        w = pick(["a" * k, "b" * k, "a" * (k - 1) + "b", "b" + "a" * (k - 1), ("ab" * 10)[:k], ("ba" * 10)[:k]])
-        if used + len(w) > MAXTOTAL or len(t) == MAXM:
-            break
-        t.append(w)
-        used += len(w)
-    return d, t
-
-
-def repeated_word():
-    d = make_dict(MAXN, [4, 5], 26)
-    w = slip(d[0])
-    t = [w] * min(MAXM, (MAXTOTAL - dict_chars(d)) // len(w))
-    return d, t
-
-
-def order_trap():
-    d = pairs_dict(90000, 9)
-    t = text_of(d, MAXTOTAL - dict_chars(d), [(5, "exact"), (4, "slip"), (1, "rand")], [9], 26)
-    return d, t
-
-
-def order_trap_short():
-    d = pairs_dict(MAXN, 6)
-    t = text_of(d, MAXTOTAL - dict_chars(d), [(4, "exact"), (5, "slip"), (1, "rand")], [6], 26)
-    return d, t
-
-
-BIG = [
-    (5001, lambda: big_random(90000, list(range(6, 13)), 26)),
-    (5002, lambda: big_random(45000, [14, 15], 2)),
-    (5003, lambda: big_random(50000, [15, 16, 17], 2)),
-    (5004, lambda: big_random(50000, [10], 3)),
-    (5005, lambda: big_random(40000, [20], 26, [(1, "exact"), (2, "slip"), (2, "far"), (3, "rand")])),
-    (5006, lambda: big_random(80000, [10], 26, [(1, "far"), (1, "rand"), (1, "two")])),
-    (5007, lambda: big_random(MAXN, [1, 2, 3, 3, 4, 4, 4, 4], 26, [(1, "exact"), (1, "slip"), (1, "rand")])),
-    (5008, lambda: big_random(90000, [8, 9], 4)),
-    (5009, lambda: big_random(75000, list(range(1, 21)), 26)),
-    (5011, same_letter_text),
-    (5012, repeated_word),
-    (5013, order_trap),
-    (5014, lambda: big_random(MAXN, [4, 5], 26, [(1, "slip")])),
-    (5015, lambda: big_random(40000, [18, 19, 20], 2, [(1, "slip"), (1, "rand")])),
-    (5017, lambda: big_random(80000, [9, 10, 11], 5, [(2, "slip"), (1, "two"), (1, "rand")])),
-    (5018, lambda: big_random(MAXN, [4, 5], 26, [(1, "rand"), (1, "far")])),
-    (5019, lambda: big_random(MAXN, [3, 4, 5, 6], 26, [(1, "exact"), (2, "slip"), (1, "rand")])),
-    (5020, lambda: order_trap_short()),
-]
-for seed, make in BIG:
-    random.seed(seed)
-    d, t = make()
-    add(d, t)
-
+for t in tests:
+    assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

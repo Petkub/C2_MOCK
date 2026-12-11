@@ -3,23 +3,15 @@
   "title": "สเต็กไม่ใส่ผัก",
   "en": "Steak, No Veggies",
   "tier": 0,
-  "dir": "Mock_A06/2",
-  "samples": 4,
-  "scoring": "all"
- },
- "3": {
-  "title": "งบกีฬาสีน้ำเงิน",
-  "en": "The Blue Team's Budget",
-  "tier": 0,
-  "dir": "Mock_A11/5",
+  "dir": "Mock_A06/1",
   "samples": 4,
   "scoring": "all"
  },
  "4": {
-  "title": "สมุดเฟรนด์ชิพ",
-  "en": "The Friendship Books",
+  "title": "คิวร้านพิมพ์ก่อนปัจฉิม",
+  "en": "The Print Shop Rush",
   "tier": 0,
-  "dir": "Mock_A12/6",
+  "dir": "Mock_A12/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -35,7 +27,7 @@
   "title": "นมเย็นแก้วนั้น",
   "en": "That Glass of Pink Milk",
   "tier": 0,
-  "dir": "Mock_A07/5",
+  "dir": "Mock_A07/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -67,7 +59,7 @@
   "title": "เน็ตหน้าห้องพักครู",
   "en": "Wi-Fi by the Staff Room",
   "tier": 0,
-  "dir": "Mock_A07/4",
+  "dir": "Mock_A07/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -75,7 +67,7 @@
   "title": "ผังฝึกสกิลของจอมมาร",
   "en": "The Dark Lord's Skill Tree",
   "tier": 0,
-  "dir": "Mock_A10/1",
+  "dir": "Mock_A10/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -107,7 +99,7 @@
   "title": "ข้อความถึงน้องนัท",
   "en": "A Message for Nat",
   "tier": 0,
-  "dir": "Mock_A10/2",
+  "dir": "Mock_A10/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -115,7 +107,7 @@
   "title": "ของขวัญวันเกิดพี่เพชร",
   "en": "A Birthday Gift for Pet",
   "tier": 0,
-  "dir": "Mock_A08/3",
+  "dir": "Mock_A08/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -123,7 +115,7 @@
   "title": "ค่าชานมเข้ากลุ่ม",
   "en": "Bubble Tea for Teammates",
   "tier": 0,
-  "dir": "Mock_A05/5",
+  "dir": "Mock_A05/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -155,7 +147,7 @@
   "title": "ชีทสรุปของพี่เพชร",
   "en": "Pet's Summary Sheets",
   "tier": 0,
-  "dir": "Mock_A06/4",
+  "dir": "Mock_A06/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -243,7 +235,7 @@
   "title": "ขนมชุดคละรส",
   "en": "Mixed-Flavour Snack Packs",
   "tier": 0,
-  "dir": "Mock_A06/3",
+  "dir": "Mock_A06/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -259,7 +251,7 @@
   "title": "บัตรสระว่ายน้ำ",
   "en": "The Pool Pass",
   "tier": 0,
-  "dir": "Mock_A10/4",
+  "dir": "Mock_A10/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -275,7 +267,7 @@
   "title": "ไม้บรรทัดมินิมอล",
   "en": "Minimal Rulers",
   "tier": 0,
-  "dir": "Mock_A03/4",
+  "dir": "Mock_A03/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -283,7 +275,7 @@
   "title": "ฝากด้วยค่ะ",
   "en": "Please Take This",
   "tier": 0,
-  "dir": "Mock_A01/5",
+  "dir": "Mock_A01/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -307,7 +299,7 @@
   "title": "เข้าแถวก่อนเพลงชาติ",
   "en": "Line Up Before the Anthem",
   "tier": 0,
-  "dir": "Mock_A09/4",
+  "dir": "Mock_A09/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -339,15 +331,15 @@
   "title": "แคมเปญลงเขา",
   "en": "The Mountain Descent Campaign",
   "tier": 0,
-  "dir": "Mock_A10/3",
+  "dir": "Mock_A10/2",
   "samples": 4,
   "scoring": "all"
  },
  "69": {
-  "title": "แถวที่เปียกที่สุด",
-  "en": "The Wettest Spot in Line",
+  "title": "หญ้าที่โดนสปริงเกอร์อย่างน้อย T ตัว",
+  "en": "Watered by at Least T Sprinklers",
   "tier": 0,
-  "dir": "Mock_A14/5",
+  "dir": "Mock_A14/4",
   "samples": 4,
   "scoring": "all"
  },
@@ -379,7 +371,7 @@
   "title": "ลืมรหัสผ่าน",
   "en": "Forgotten Password",
   "tier": 0,
-  "dir": "Mock_A07/6",
+  "dir": "Mock_A07/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -403,7 +395,7 @@
   "title": "กล่องซ้อนกล่อง",
   "en": "Boxes Within Boxes",
   "tier": 0,
-  "dir": "Mock_A02/1",
+  "dir": "Mock_A02/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -419,7 +411,7 @@
   "title": "สร้อยลูกปัดขาวดำ",
   "en": "Black and White Beads",
   "tier": 0,
-  "dir": "Mock_A02/6",
+  "dir": "Mock_A02/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -435,7 +427,7 @@
   "title": "แผงติดกันในตลาดนัด",
   "en": "Side-by-Side Stalls",
   "tier": 0,
-  "dir": "Mock_A04/2",
+  "dir": "Mock_A04/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -443,7 +435,7 @@
   "title": "ลูกอมข้างฉาก DM",
   "en": "Candy by the DM Screen",
   "tier": 0,
-  "dir": "Mock_A05/2",
+  "dir": "Mock_A05/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -451,7 +443,7 @@
   "title": "ชั้นวางรองเท้าหน้าห้อง",
   "en": "The Shoe Rack Outside Class",
   "tier": 0,
-  "dir": "Mock_A08/2",
+  "dir": "Mock_A08/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -459,7 +451,7 @@
   "title": "เวทลมของจอมมาร",
   "en": "The Dark Lord's Wind Spell",
   "tier": 0,
-  "dir": "Mock_A05/1",
+  "dir": "Mock_A05/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -475,7 +467,7 @@
   "title": "ชวนไปคอนรอบสอง",
   "en": "Asking About the Second Concert",
   "tier": 0,
-  "dir": "Mock_A11/4",
+  "dir": "Mock_A11/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -499,7 +491,7 @@
   "title": "เดินรอบโรงเรียนครั้งสุดท้าย",
   "en": "One Last Walk Around School",
   "tier": 0,
-  "dir": "Mock_A12/4",
+  "dir": "Mock_A12/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -507,7 +499,7 @@
   "title": "กำไลไข่มุกก่อนปัจฉิม",
   "en": "Pearl Bracelets Before the Farewell",
   "tier": 0,
-  "dir": "Mock_A12/5",
+  "dir": "Mock_A12/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -524,7 +516,7 @@
   "title": "แปลงสมุนไพรก่อนจบ",
   "en": "The Herb Garden Before Graduation",
   "tier": 0,
-  "dir": "Mock_A11/2",
+  "dir": "Mock_A11/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -536,19 +528,11 @@
   "samples": 4,
   "scoring": "all"
  },
- "114": {
-  "title": "จุดพยาบาลมินิมาราธอน",
-  "en": "The Mini-Marathon First-Aid Point",
-  "tier": 0,
-  "dir": "Mock_A04/3",
-  "samples": 4,
-  "scoring": "all"
- },
  "115": {
   "title": "ส่งคำตอบผ่านรุ้ง",
   "en": "Passing Answers Along",
   "tier": 0,
-  "dir": "Mock_A07/3",
+  "dir": "Mock_A07/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -572,7 +556,7 @@
   "title": "แบ่งเขตหลังสงบศึก",
   "en": "Drawing Borders After the Truce",
   "tier": 0,
-  "dir": "Mock_A11/1",
+  "dir": "Mock_A11/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -804,7 +788,7 @@
   "title": "ซุ้มแจกขนมชิม",
   "en": "Free Tasting Booths",
   "tier": 0,
-  "dir": "Mock_A01/4",
+  "dir": "Mock_A01/5",
   "samples": 5,
   "scoring": "all"
  },
@@ -820,7 +804,7 @@
   "title": "ไลฟ์สเกตบอร์ด",
   "en": "Skateboarding Live",
   "tier": 0,
-  "dir": "Mock_A02/5",
+  "dir": "Mock_A02/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -836,7 +820,7 @@
   "title": "แบตสำรองของวง DnD",
   "en": "Power Banks at the DnD Table",
   "tier": 0,
-  "dir": "Mock_A03/3",
+  "dir": "Mock_A03/4",
   "samples": 5,
   "scoring": "all"
  },
@@ -844,7 +828,7 @@
   "title": "ด่านลาวา",
   "en": "The Lava Level",
   "tier": 0,
-  "dir": "Mock_A04/1",
+  "dir": "Mock_A04/2",
   "samples": 4,
   "scoring": "all"
  },
@@ -860,7 +844,7 @@
   "title": "ต่อเรือไปตลาดน้ำ",
   "en": "Boat Hopping to the Floating Market",
   "tier": 0,
-  "dir": "Mock_A05/4",
+  "dir": "Mock_A05/5",
   "samples": 5,
   "scoring": "all"
  },
@@ -868,7 +852,7 @@
   "title": "สไลม์ถูพื้น",
   "en": "The Mopping Slime",
   "tier": 0,
-  "dir": "Mock_A06/1",
+  "dir": "Mock_A06/2",
   "samples": 5,
   "scoring": "all"
  },
@@ -884,7 +868,7 @@
   "title": "ถ้วยพยากรณ์",
   "en": "The Prophecy Cups",
   "tier": 0,
-  "dir": "Mock_A07/1",
+  "dir": "Mock_A07/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -900,7 +884,7 @@
   "title": "ปั่นวันหยุด",
   "en": "The Weekend Ride",
   "tier": 0,
-  "dir": "Mock_A08/6",
+  "dir": "Mock_A08/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -916,7 +900,7 @@
   "title": "พาร์ตไทม์ร้านชานม",
   "en": "Part-Time at the Bubble Tea Shop",
   "tier": 0,
-  "dir": "Mock_A09/3",
+  "dir": "Mock_A09/4",
   "samples": 5,
   "scoring": "all"
  },
@@ -925,14 +909,6 @@
   "en": "The Paper Umbrella",
   "tier": 0,
   "dir": "Mock_A09/5",
-  "samples": 4,
-  "scoring": "all"
- },
- "163": {
-  "title": "ไพ่คาบว่าง",
-  "en": "Cards in a Free Period",
-  "tier": 0,
-  "dir": "Mock_A08/5",
   "samples": 4,
   "scoring": "all"
  },
@@ -956,7 +932,7 @@
   "title": "รูปหมู่กีฬาสีครั้งสุดท้าย",
   "en": "The Last Sports Day Photo",
   "tier": 0,
-  "dir": "Mock_A12/3",
+  "dir": "Mock_A12/4",
   "samples": 5,
   "scoring": "all"
  },
@@ -964,7 +940,7 @@
   "title": "ห้ามอยู่ถุงเดียวกัน",
   "en": "Not in the Same Bag",
   "tier": 0,
-  "dir": "Mock_A02/2",
+  "dir": "Mock_A02/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -980,15 +956,7 @@
   "title": "แอ่งน้ำหน้าเสาธง",
   "en": "Puddles by the Flagpole",
   "tier": 0,
-  "dir": "Mock_A07/2",
-  "samples": 4,
-  "scoring": "all"
- },
- "170": {
-  "title": "กดพลาดสองตัว",
-  "en": "Two Keys Wrong",
-  "tier": 0,
-  "dir": "Mock_A08/4",
+  "dir": "Mock_A07/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -1004,7 +972,7 @@
   "title": "ทัพที่ไม่ได้รบ",
   "en": "The Army That Never Fought",
   "tier": 0,
-  "dir": "Mock_A13/1",
+  "dir": "Mock_A13/3",
   "samples": 4,
   "scoring": "all"
  },
@@ -1012,7 +980,7 @@
   "title": "แสงตะเกียงในสุสาน",
   "en": "Lantern Light in the Crypt",
   "tier": 0,
-  "dir": "Mock_A13/3",
+  "dir": "Mock_A13/1",
   "samples": 4,
   "scoring": "all"
  },
@@ -1021,14 +989,6 @@
   "en": "Pass the Phone to Someone Taller",
   "tier": 0,
   "dir": "Mock_A13/5",
-  "samples": 4,
-  "scoring": "all"
- },
- "175": {
-  "title": "เวรยามคืนก่อนบุกปราสาท",
-  "en": "Night Watch Before the Castle",
-  "tier": 0,
-  "dir": "Mock_A13/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -1044,7 +1004,7 @@
   "title": "ได้ยินไหม เปลี่ยน",
   "en": "Copy That, Over",
   "tier": 0,
-  "dir": "Mock_A14/4",
+  "dir": "Mock_A14/6",
   "samples": 4,
   "scoring": "all"
  },
@@ -1052,7 +1012,47 @@
   "title": "รวมโต๊ะตอนตลาดวาย",
   "en": "Closing Time at the Night Market",
   "tier": 0,
-  "dir": "Mock_A14/6",
+  "dir": "Mock_A14/5",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "179": {
+  "title": "แถวหน้าสูงไล่เลี่ยกัน",
+  "en": "Even Dance Line",
+  "tier": 0,
+  "dir": "Mock_A04/3",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "180": {
+  "title": "ยอดวิวไต่สามขั้น",
+  "en": "Rising Trios",
+  "tier": 0,
+  "dir": "Mock_A08/4",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "181": {
+  "title": "ปูไม้หลังฝน",
+  "en": "Planks After the Rain",
+  "tier": 0,
+  "dir": "Mock_A08/6",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "182": {
+  "title": "ชุมนุมรับซ่อมทุกอย่าง",
+  "en": "The Fix-Anything Club",
+  "tier": 0,
+  "dir": "Mock_A11/4",
+  "samples": 4,
+  "scoring": "all"
+ },
+ "183": {
+  "title": "เซ็ตลิสต์คืนปัจฉิม",
+  "en": "Farewell Night Setlist",
+  "tier": 0,
+  "dir": "Mock_A13/6",
   "samples": 4,
   "scoring": "all"
  }

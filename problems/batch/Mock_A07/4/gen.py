@@ -1,73 +1,116 @@
-import random, os
-random.seed(2601)
+# Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
+import os, random
+
+random.seed(1403)
+MAXRC, MAXK, MAXA = 500, 20, 10 ** 9
+tests = []
+rnd = random.random
+
+
+def ri(a, b):
+    """random integer in [a, b] (only random.random(), so every Python version gives the same tests)"""
+    return a + int(rnd() * (b - a + 1))
+
+
+def add(K, g):
+    R, C = len(g), len(g[0])
+    assert 1 <= R <= MAXRC and 1 <= C <= MAXRC and 1 <= K <= MAXK
+    for row in g:
+        assert len(row) == C and -MAXA <= min(row) and max(row) <= MAXA
+    tests.append(f"{R} {C} {K}\n" + "".join(" ".join(map(str, row)) + "\n" for row in g))
+
+
+def uniform(R, C, lo, hi):
+    return [[ri(lo, hi) for _ in range(C)] for _ in range(R)]
+
+
+def staircase(R, C, steps, good, bad, noise=0):
+    """bad everywhere except a monotone staircase (from (1, 1) to (R, C)) with about `steps` turns, worth `good`"""
+    g = [[ri(bad[0], bad[1]) for _ in range(C)] for _ in range(R)]
+    r = c = 0
+    moves = ["R"] * (C - 1) + ["D"] * (R - 1)
+    # group the moves into `steps` + 1 alternating runs
+    runs = max(1, min(steps + 1, len(moves)))
+    seq, nr, nd = [], C - 1, R - 1
+    for i in range(runs):
+        left = runs - i
+        if i % 2 == 0:
+            k = nr if left <= 2 else ri(0, max(0, 2 * nr // left))
+            seq += ["R"] * k
+            nr -= k
+        else:
+            k = nd if left <= 2 else ri(0, max(0, 2 * nd // left))
+            seq += ["D"] * k
+            nd -= k
+    seq += ["R"] * nr + ["D"] * nd
+    g[0][0] = ri(good[0], good[1])
+    for m in seq:
+        if m == "R":
+            c += 1
+        else:
+            r += 1
+        g[r][c] = ri(good[0], good[1])
+        if noise and 0 <= r + 1 < R:
+            g[r + 1][c] = ri(good[0], good[1]) // noise
+    return g
+
+
+def transpose(g):
+    return [list(col) for col in zip(*g)]
+
+
+def bands(R, C, width, hi, lo):
+    """diagonal bands: good cells where (r + c) // width is even, so a straight line crosses many bad bands"""
+    return [[ri(hi // 2, hi) if ((r + c) // width) % 2 == 0 else ri(lo, lo // 2) for c in range(C)] for r in range(R)]
+
+
+def checker(R, C, a, b):
+    return [[(a if (r + c) % 2 == 0 else b) + ri(-3, 3) for c in range(C)] for r in range(R)]
+
+
+# samples
+add(2, [[2, -3, 4, 1], [1, 5, -2, 3], [-4, 2, 6, 1]])
+add(1, [[1, 8, -9, 0], [-2, 3, 7, -1], [5, -6, 4, 2], [0, 1, -3, 6]])
+add(3, [[4, -1, -2, 7, 3]])
+add(1, [[-5]])
+add(3, [[3, -2, 0, 1, 5], [1, 4, -3, 2, -1], [-6, 2, 8, -4, 0], [2, 0, 1, 3, 2], [-1, 5, -2, 6, 4]])
+# hidden: small (brute checks these)
+add(1, [[7], [-2], [3]])
+add(20, [[MAXA] * 3] * 2)
+add(1, uniform(2, 2, -MAXA, MAXA))
+for R, C, K, lo, hi in [(9, 8, 2, -10, 10), (20, 25, 5, -10 ** 6, 10 ** 6),
+                        (40, 40, 20, -50, 80), (50, 60, 4, -MAXA, MAXA)]:
+    add(K, uniform(R, C, lo, hi))
+add(6, staircase(45, 50, 9, (10 ** 8, MAXA), (-MAXA, -10 ** 8)))
+add(3, bands(60, 60, 5, 10 ** 6, -10 ** 6))
+# hidden: big
+M = MAXRC
+BIG = [
+    (14300, lambda: (20, uniform(M, M, -MAXA, MAXA))),
+    (14301, lambda: (1, uniform(M, M, -MAXA, MAXA // 2))),
+    (14302, lambda: (12, transpose(staircase(M, M, 12, (-3 * 10 ** 8, -10 ** 8), (-MAXA, -6 * 10 ** 8))))),
+    (14303, lambda: (20, [[MAXA] * M for _ in range(M)])),
+    (14304, lambda: (20, [[-MAXA] * M for _ in range(M)])),
+    (14305, lambda: (10, staircase(M, M, 30, (10 ** 8, MAXA), (-MAXA, -10 ** 8)))),
+    (14306, lambda: (20, staircase(M, M, 20, (5 * 10 ** 8, MAXA), (-MAXA, 0), noise=3))),
+    (14307, lambda: (18, staircase(M, M, 18, (MAXA, MAXA), (-10, 10)))),
+    (14308, lambda: (13, bands(M, M, 7, MAXA, -MAXA))),
+    (14309, lambda: (12, bands(M, M, 40, MAXA, -MAXA))),
+    (14310, lambda: (20, checker(M, M, MAXA - 3, -MAXA + 3))),
+    (14311, lambda: (16, checker(M, M, -10 ** 8, 10 ** 7))),
+    (14312, lambda: (20, uniform(1, M, -MAXA, 0))),
+    (14314, lambda: (15, uniform(M, 2, -MAXA, MAXA))),
+    (14318, lambda: (2, uniform(M, M, -10 ** 4, 10 ** 4))),
+    (14315, lambda: (11, uniform(M, M, -2 * 10 ** 8, 10 ** 7))),
+    (14316, lambda: (14, staircase(M, M, 60, (-10 ** 7, 0), (-10 ** 8, -10 ** 7)))),
+    (14317, lambda: (19, uniform(M, M, -10, 10))),
+    (14319, lambda: (4, transpose(staircase(M, M, 4, (-10 ** 7, 0), (-5 * 10 ** 7, -10 ** 7))))),
+]
+for seed, make in BIG:
+    random.seed(seed)
+    add(*make())
+
 os.makedirs("tests", exist_ok=True)
-cases = []
-# ---- samples (01-05) ----
-cases.append((1, 0, 10, [(2, 1), (7, 2), (12, 1)]))
-cases.append((2, 0, 10, [(2, 1), (7, 2), (12, 1)]))
-cases.append((2, 3, 5, [(4, 3), (0, 1), (10, 2), (4, 1)]))
-cases.append((3, 5, 5, [(5, 7), (5, 1), (5, 100), (6, 1)]))
-cases.append((2, -3, 8, [(0, 2), (5, 1), (-6, 3), (9, 4)]))
-# ---- small random (brute-checkable) ----
-for _ in range(6):
-    n = random.randint(1, 8)
-    k = random.randint(1, n)
-    A = random.randint(-30, 30); B = A + random.randint(0, 30)
-    cases.append((k, A, B, [(random.randint(-40, 40), random.randint(1, 5)) for _ in range(n)]))
-# ---- large ----
-def big(n, k, A, B, xr, sr):
-    return (k, A, B, [(random.randint(*xr), random.randint(*sr)) for _ in range(n)])
-N = 100000
-cases.append(big(N, 1, -10**9, 10**9, (-10**9, 10**9), (1, 1000)))
-cases.append(big(N, N, -10**9, 10**9, (-10**9, 10**9), (1, 10**9)))
-cases.append(big(N, 50000, -10**9, 10**9, (-10**9, 10**9), (1, 1000)))
-cases.append(big(50000, 777, 0, 10**6, (0, 10**6), (1, 3)))
-cases.append(big(N, 30000, -5 * 10**8, 5 * 10**8, (-10**9, 10**9), (1, 1)))
-cases.append(big(50000, 1000, 123456, 123456, (-10**9, 10**9), (1, 1000)))     # A = B
-# towers all outside [A, B]
-cases.append((5000, -1000, 1000, [(random.choice([-1, 1]) * random.randint(10**8, 10**9), random.randint(1, 100)) for _ in range(N)]))
-# overflow trap: huge s, answer near 2e9
-t = [(10**9, 1)] + [(random.randint(-10**9, 10**9), 10**9) for _ in range(N - 1)]
-cases.append((N, -10**9, 10**9, t))
-# dense equal positions far from a single point [A, B] = [10^9, 10^9]: answer = k-th smallest ceil(2e9 / s)
-cases.append((N // 2, 10**9, 10**9, [(-10**9, random.randint(1, 10**5)) for _ in range(N)]))
-# evenly spaced over the whole road, small s: answer depends on the gaps (about 10^4)
-cases.append((3, -10**9, 10**9, [(-10**9 + i * 20000, 1 + (i % 3)) for i in range(N)]))
-# intervals touch exactly (r + 1 = l') at the answer P = 9999
-cases.append((1, -10**9, -10**9 + 19999 * (N - 1), [(-10**9 + 19999 * i, 1) for i in range(N)]))
-cases.append((2, 0, 11 * 300, [(11 * i, 1) for i in range(301)] + [(11 * i + 5, 1) for i in range(301)]))
-# binding gap at the left end A: every tower is far to the right of A
-cases.append(big(N, 3, -10**9, 10**9, (0, 10**9), (1, 1000)))
-cases.append(big(N, 20, -10**9, -10**9 + 10**6, (-10**9 + 10**6, 10**9), (1, 10)))
-# more large random
-cases.append(big(50000, 49999, 0, 10**9, (0, 10**9), (1, 10**9)))
-# the old sample 5 (answer 2000000000), moved here when the sample was replaced (2026-11-02)
-cases.append((2, -10**9, 10**9, [(10**9, 1), (-10**9, 10**9)]))
-# dense equal positions, answer 0 (small)
-cases.append((1000, 42, 42, [(42, random.randint(1, 10**9)) for _ in range(1000)]))
-# ---- large answers in (10^9, 2 * 10^9] (an upper bound of 10^9 is wrong) ----
-# every tower near the right end, s = 1: the point A = -10^9 is binding
-cases.append(big(N, random.randint(1, N), -10**9, 10**9, (9 * 10**8, 10**9), (1, 1)))
-# mirror: every tower near the left end, s = 1 (the far point B is binding)
-cases.append(big(N, N // 3, -10**9, 10**9, (-10**9, -10**9 + 10**7), (1, 1)))
-# two clusters at both ends, k above one cluster: each end needs the far cluster (answer near 2e9)
-t = [(random.randint(-10**9, -10**9 + 1000), 1) for _ in range(N // 2)] + \
-    [(random.randint(10**9 - 1000, 10**9), 1) for _ in range(N // 2)]
-random.shuffle(t)
-cases.append((N // 2 + 7, -10**9, 10**9, t))
-# answer exactly 10^9 + 1: [A, B] = [-1, -1], every tower at 10^9 with s = 1
-cases.append((N, -1, -1, [(10**9, 1)] * N))
-# random positions, s = 1, k = N: every tower covers the whole road (answer about 2e9)
-cases.append(big(N, N, -10**9, 10**9, (-10**9, 10**9), (1, 1)))
-# answer exactly 2 * 10^9: all towers at 10^9, s = 1 except a few useless far-right ones with big s
-t = [(10**9, 1)] * (N - 10) + [(10**9, random.randint(1, 10**9)) for _ in range(10)]
-cases.append((N - 5, -10**9, 10**9, t))
-# towers in the right quarter, s = 1, k = N / 2: answer above 10^9
-cases.append(big(N, N // 2, -10**9, 10**9, (5 * 10**8, 10**9), (1, 1)))
-for i, (k, A, B, t) in enumerate(cases, 1):
-    n = len(t)
-    assert 1 <= k <= n <= 100000 and -10**9 <= A <= B <= 10**9
-    assert all(-10**9 <= x <= 10**9 and 1 <= s <= 10**9 for x, s in t)
+for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:
-        f.write(f"{n} {k} {A} {B}\n" + "".join(f"{x} {s}\n" for x, s in t))
-print(len(cases), "tests")
+        f.write(t)

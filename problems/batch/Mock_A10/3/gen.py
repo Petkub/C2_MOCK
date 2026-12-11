@@ -1,9 +1,9 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
 import os, random
 
-random.seed(1201350)
+random.seed(1302003)
 rnd = random.random
-MAXRC, MAXA = 400, 10 ** 9
+MAXN, MAXQ, MAXA, MAXK = 500000, 50000, 10 ** 9, 10
 tests = []
 
 
@@ -11,87 +11,94 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def add(g):
-    r, c = len(g), len(g[0])
-    assert 1 <= r <= MAXRC and 1 <= c <= MAXRC
-    assert all(len(row) == c and all(-MAXA <= x <= MAXA for x in row) for row in g)
-    tests.append(f"{r} {c}\n" + "".join(" ".join(map(str, row)) + "\n" for row in g))
+def pick(seq):
+    return seq[int(rnd() * len(seq))]
 
 
-def rand_grid(r, c, lo, hi):
-    return [[ri(lo, hi) for _ in range(c)] for _ in range(r)]
+def add(a, qs):
+    n = len(a)
+    assert 1 <= n <= MAXN and 1 <= len(qs) <= MAXQ
+    assert all(1 <= x <= MAXA for x in a)
+    for l, r, k in qs:
+        assert 1 <= l <= r <= n and 1 <= k <= MAXK
+    lines = ["%d %d" % (n, len(qs)), " ".join(map(str, a))] + ["%d %d %d" % q for q in qs]
+    tests.append("\n".join(lines) + "\n")
 
 
-def mixed(r, c, big, p_neg):
-    """values in [-big, big], negative with probability p_neg"""
-    return [[(-1 if rnd() < p_neg else 1) * ri(0, big) for _ in range(c)] for _ in range(r)]
+def arr(n, hi, lo=1):
+    span = hi - lo + 1
+    return [lo + int(rnd() * span) for _ in range(n)]
 
 
-def bad_rows(r, c, big, rows, depth):
-    """mostly positive grid; the given rows are almost all strongly negative, with a few cheap holes"""
-    g = [[ri(0, big) for _ in range(c)] for _ in range(r)]
-    for i in rows:
-        for j in range(c):
-            g[i][j] = -ri(depth // 2, depth)
-        for _ in range(max(1, c // 50)):
-            g[i][ri(0, c - 1)] = -ri(0, depth // 4)
-    return g
+ALLK = tuple(range(1, MAXK + 1))
+
+
+def rq(n, q, ks=ALLK):
+    out = []
+    for _ in range(q):
+        l, r = ri(1, n), ri(1, n)
+        if l > r:
+            l, r = r, l
+        out.append((l, r, pick(ks)))
+    return out
+
+
+def longq(n, q, ks=ALLK, slack=1000):
+    """ranges that cover almost the whole array"""
+    return [(ri(1, slack), ri(n - slack + 1, n), pick(ks)) for _ in range(q)]
+
+
+def shortq(n, q, maxlen=25):
+    out = []
+    for _ in range(q):
+        l = ri(1, n)
+        out.append((l, min(n, l + ri(0, maxlen - 1)), ri(1, MAXK)))
+    return out
 
 
 # samples
-add([[3, -1, 2, 5], [-4, 6, -8, -2], [-3, -9, -7, 4], [1, 3, -2, 2]])
-add([[1, 4, 2], [5, 1, 1], [2, 3, 6], [4, 1, 2], [1, 7, 3]])
-add([[2, -3, 4, 1, -6], [-5, 2, -1, -4, 3], [7, 1, -8, 2, 0], [-2, -6, 3, 5, -1],
-     [4, -3, -9, 1, 2], [-1, 8, 2, -7, 6]])
-add([[-5], [-7], [-2]])
-add([[12, -30, 7, 25, -4, 9], [-18, 5, -11, -26, 14, -3], [21, -9, 16, 3, -20, 8],
-     [-6, -27, 4, 19, -12, 11], [10, 2, -15, -8, 23, -5]])
+add([5, 3, 8, 1, 4, 2], [(1, 6, 2), (2, 5, 3), (3, 3, 1)])
+add([7, 7, 7, 7, 7], [(1, 3, 5), (1, 5, 5), (2, 5, 2)])
+add([10], [(1, 1, 1), (1, 1, 2)])
+add([4, 1, 6, 2, 9, 3, 5, 8], [(1, 8, 3), (2, 7, 4), (4, 8, 1), (5, 6, 7), (1, 8, 10)])
+add([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [(1, 12, 4), (3, 12, 5), (6, 9, 2), (10, 12, 3)])
 # hidden: small (brute checks these)
-add([[ri(-9, 9)]])
-add([[-3, 4], [5, -2]])
-add(rand_grid(13, 1, -20, 20))
-add(mixed(13, 5, 1000, 0.6))
-add(rand_grid(11, 7, 1, 30))                                  # all positive: no jump
-add(bad_rows(13, 6, 40, [3, 8], 500))                         # two bad rows: one jump is not enough
-add(rand_grid(12, 4, -1000, -1))                              # all negative
-add([[ri(-5, 5) for _ in range(MAXRC)]])                      # one row
-# hidden: big
-R = C = MAXRC
-add(mixed(R, C, MAXA, 0.5))
-add(mixed(R, C, MAXA, 0.7))
-add(mixed(R, C, MAXA, 0.3))
-add(rand_grid(R, C, 0, MAXA))                                 # no jump, answer > 2^31
-add(rand_grid(R, C, -MAXA, -MAXA // 2))                      # all strongly negative
-add([[MAXA] * C for _ in range(R)])
-add([[-MAXA] * C for _ in range(R)])
-add(bad_rows(R, C, MAXA, [150], MAXA))                        # one bad row: jump over it
-add(bad_rows(R, C, MAXA // 10, [40, 41, 200, 330, 331, 332], MAXA))
-add(bad_rows(R, C, MAXA, list(range(5, R - 1, 7)), MAXA))     # many bad rows
-add(mixed(R, C, 1000, 0.55))
-add(mixed(R, C, 10 ** 6, 0.45))
-add(mixed(R, C, MAXA, 0.6))
-add(mixed(R, C, 10 ** 5, 0.15))                               # few negatives
-add(rand_grid(R, 1, -MAXA, MAXA))                             # one column
-add(rand_grid(R, 3, -MAXA, MAXA))
-add(rand_grid(2, C, -MAXA, MAXA))                             # two rows: no jump possible
-add(rand_grid(3, C, -MAXA, MAXA))
-g = rand_grid(R, C, 0, 10 ** 6)
-for j in range(C):
-    g[R - 2][j] = -MAXA                                       # the jump must end on the last row
-add(g)
-g = rand_grid(R, C, 0, 10 ** 6)
-for j in range(C):
-    g[1][j] = -MAXA                                           # the jump must start on the first row
-add(g)
-g = rand_grid(R, C, 0, MAXA)
-g[0] = [-ri(MAXA // 2, MAXA) for _ in range(C)]               # the first row is strongly negative but must be used
-add(g)
-g = mixed(R, C, MAXA, 0.4)
-g[0] = [-ri(MAXA // 2, MAXA) for _ in range(C)]               # the same with a mixed grid
-add(g)
+add([MAXA], [(1, 1, k) for k in range(1, MAXK + 1)])
+add(arr(10, 20), [(l, r, k) for l in range(1, 11) for r in range(l, 11) for k in range(1, 11)])
+add(arr(50, 100), rq(50, 3000))
+add(arr(300, MAXA), rq(300, 3000) + shortq(300, 1000))
+add(arr(2000, 1000), rq(2000, 2000))
+add(arr(5000, MAXA), longq(5000, 1000, slack=50))
+# hidden: values near 1e9 at the largest N (sums far above 2^31, long ranges, small k)
+N, Q = MAXN, MAXQ
 
-for t in tests:
-    assert t.endswith("\n") and "  " not in t and " \n" not in t
+
+def giants(n, share, base=9):
+    """mostly small values (<= base) with a share of giants near 1e9"""
+    return [ri(MAXA - 10 ** 6, MAXA) if rnd() < share else ri(1, base) for _ in range(n)]
+
+
+add([MAXA] * N, [(ri(1, 3), N - ri(0, 2), pick((1, 2))) for _ in range(Q)])
+add(giants(N, 0.05), longq(N, Q, (1, 2, 3)))
+add(giants(N, 0.05), longq(N, Q, (2, 3, 5, 7)))
+add([pick((1, 9, MAXA)) if i % 16 == 0 else ri(1, 9) for i in range(N)], longq(N, Q, (1, 2, 4)))
+# hidden: the largest N and Q (long ranges, small k)
+A9, A99 = arr(N, 9), arr(N, 99)
+add(A9, longq(N, Q, (2,)))
+add(A99, longq(N, Q, (2, 3)))
+add(A9, longq(N, Q))
+add(A99[:N - 37], longq(N - 37, Q, (1, 2)))
+add(giants(N, 0.04, 99), rq(N, Q // 2) + longq(N, Q // 2, (1, 2)))
+add(giants(N, 0.05), rq(N, Q // 2, (2,)) + longq(N, Q // 2, (2, 3)))
+add(A9, longq(N, Q, (4, 5, 9, 10)))
+add(A99, longq(N, Q // 2, (2, 3)) + shortq(N, Q // 2))
+add([1 + 8 * (i % 2) for i in range(N)], longq(N, Q, (2, 3, 5, 7)))
+add(giants(N, 0.03), [(ri(1, 30), N, ri(1, 10)) for _ in range(Q)])
+add(A99, [(1, ri(N - 30, N), ri(2, 4)) for _ in range(Q)])
+add(arr(N, 999), longq(N, Q, (3, 4, 5, 6, 2, 10), slack=20000))
+add(arr(N, 99, 90), longq(N, Q, (2, 3, 4)))
+add(A99[::-1], longq(N, Q, ALLK, slack=100))
+
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

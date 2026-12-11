@@ -1,93 +1,161 @@
-# Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
+# Writes tests/NN.in for this problem. Samples first (01..04), then hidden tests.
 import os, random
 
-random.seed(1902)
-MAXQ, MAXV = 100000, 4000
-tests = []
+random.seed(23705)
 rnd = random.random
+MAXN, MAXM, MAXK, MAXH = 100000, 100000, 100, 10 ** 9
+tests = []
 
 
 def ri(a, b):
-    """random integer in [a, b] (only rnd(), so every Python version gives the same tests)"""
     return a + int(rnd() * (b - a + 1))
 
 
-def add(qs):
-    assert 1 <= len(qs) <= MAXQ
-    for w, b, k in qs:
-        assert 0 <= w <= MAXV and 0 <= b <= MAXV and w + b >= 1 and 0 <= k <= MAXV
-    tests.append(f"{len(qs)}\n" + "".join(f"{w} {b} {k}\n" for w, b, k in qs))
+def shuffled(xs):
+    xs = list(xs)
+    for i in range(len(xs) - 1, 0, -1):
+        j = ri(0, i)
+        xs[i], xs[j] = xs[j], xs[i]
+    return xs
 
 
-def peak(w, b):
-    """a k where the count is far from zero (about the usual number of white-black places)"""
-    if w == 0 or b == 0:
-        return 0
-    m = w * b // (w + b)
-    return max(1, min(w, b, m + ri(-40, 40)))
+def add(k, h, edges, relabel=True):
+    """h: heights of junctions 0..n-1, edges: pairs of 0-based junctions"""
+    n, m = len(h), len(edges)
+    assert 1 <= n <= MAXN and 0 <= m <= MAXM and 1 <= k <= MAXK
+    assert all(0 <= x <= MAXH for x in h)
+    perm = shuffled(range(n)) if relabel else list(range(n))
+    hh = [0] * n
+    for i in range(n):
+        hh[perm[i]] = h[i]
+    seen = set()
+    lines = []
+    for u, v in edges:
+        assert 0 <= u < n and 0 <= v < n and u != v
+        key = (min(u, v), max(u, v))
+        assert key not in seen
+        seen.add(key)
+        a, b = perm[u] + 1, perm[v] + 1
+        if rnd() < 0.5:
+            a, b = b, a
+        lines.append(f"{a} {b}\n")
+    if relabel:
+        lines = shuffled(lines)
+    tests.append(f"{n} {m} {k}\n" + " ".join(map(str, hh)) + "\n" + "".join(lines))
 
 
-def query(maxv, kind):
-    w, b = ri(0, maxv), ri(0, maxv)
-    if kind == "big":
-        w, b = ri(maxv * 4 // 5, maxv), ri(maxv * 4 // 5, maxv)
-    if w + b == 0:
-        w = 1
-    r = rnd()
-    if r < 0.7:
-        k = peak(w, b)
-    elif r < 0.8:
-        k = min(w, b)
-    elif r < 0.85:
-        k = min(MAXV, min(w, b) + ri(1, 3))
-    elif r < 0.9:
-        k = ri(0, 2)
-    else:
-        k = ri(0, max(1, min(w, b)))
-    return (w, b, k)
+def tree_plus(n, m, wide=False):
+    """a random spanning tree on 0..n-1 plus random extra edges, m edges in all"""
+    es, seen = [], set()
+    for v in range(1, n):
+        u = ri(0, v - 1) if wide else ri(max(0, v - 5), v - 1)
+        es.append((u, v))
+        seen.add((u, v))
+    while len(es) < m:
+        u, v = ri(0, n - 1), ri(0, n - 1)
+        if u == v:
+            continue
+        key = (min(u, v), max(u, v))
+        if key in seen:
+            continue
+        seen.add(key)
+        es.append(key)
+    return es
 
 
-def edge():
-    """one colour (any k), both colours with k = 0, or k larger than min(W, B)"""
-    r = rnd()
-    if r < 0.4:
-        c, k = ri(1, MAXV), (0 if rnd() < 0.5 else ri(1, 3))
-        return (c, 0, k) if rnd() < 0.5 else (0, c, k)
-    if r < 0.7:
-        return (ri(1, MAXV), ri(1, MAXV), 0)
-    w, b = ri(1, MAXV - 1), ri(1, MAXV - 1)
-    return (w, b, min(MAXV, min(w, b) + ri(1, 50)))
+def path(n):
+    return [(i, i + 1) for i in range(n - 1)]
 
 
-# samples (true answers below the modulus)
-add([(2, 2, 1), (2, 2, 2)])
-add([(3, 1, 1), (3, 1, 2), (1, 3, 1)])
-add([(1, 1, 1), (3, 3, 2), (4, 2, 2), (5, 5, 3), (6, 4, 1)])
-add([(10, 10, 5), (7, 3, 3), (8, 8, 8), (12, 5, 4)])
-add([(20, 15, 7), (16, 18, 6), (25, 25, 1)])
+def rand_h(n, hi):
+    return [ri(0, hi) for _ in range(n)]
+
+
+def walls(n, hi, wall_every):
+    """valleys separated by high walls; the floors get lower to the right"""
+    h = []
+    for i in range(n):
+        if i % wall_every == wall_every - 1:
+            h.append(ri(hi - hi // 10, hi))
+        else:
+            floor = (hi // 2) * (n - i) // n
+            h.append(min(hi, floor + ri(0, hi // 3)))
+    return h
+
+
+def zigzag(n, hi, bump):
+    """slowly going down with small bumps up: climbing a bump often pays"""
+    h = []
+    for i in range(n):
+        base = hi - bump - (hi - 2 * bump) * i // n
+        h.append(base + ri(0, bump))
+    return h
+
+
+def grid(r, c, hi):
+    """a hilly r x c terrain: smooth waves plus noise; edges between side neighbours (keep m <= MAXM)"""
+    # integer triangle waves (no floating point: big tests are rebuilt on students' machines and hash-checked)
+    P = 1000
+    waves = [(ri(1, 300), ri(1, 300), ri(0, 2 * P - 1)) for _ in range(4)]
+
+    def tri(x):                     # period 2P, values 0..P
+        x %= 2 * P
+        return x if x <= P else 2 * P - x
+    h, es = [], []
+    for i in range(r):
+        for j in range(c):
+            s = sum(tri(a * i + b * j + p) for a, b, p in waves)   # 0..4P
+            v = s * (hi * 9 // 10) // (4 * P) + ri(0, hi // 10)
+            h.append(max(0, min(hi, v)))
+            if j + 1 < c:
+                es.append((i * c + j, i * c + j + 1))
+            if i + 1 < r:
+                es.append((i * c + j, (i + 1) * c + j))
+    return h, es
+
+
+# samples
+tests.append("4 3 2\n5 7 0 3\n1 2\n2 3\n1 4\n")
+tests.append("6 3 1\n4 9 2 2 6 5\n1 2\n2 3\n4 5\n")
+tests.append("7 7 3\n2 11 4 14 10 16 18\n2 4\n1 3\n5 7\n1 7\n2 6\n3 4\n2 5\n")
+tests.append("7 7 5\n2 9 17 10 8 0 11\n2 7\n2 3\n1 5\n5 6\n5 7\n2 4\n3 7\n")
+
 # hidden: small (brute checks these)
-add([(w, b, k) for w in range(9) for b in range(9) if w + b > 0 for k in range(10)])
-add([(1, 0, 0), (0, 1, 0), (1, 0, 1), (0, 1, 1), (1, 1, 0), (1, 1, 1), (1, 1, 2)])
-add([query(30, "any") for _ in range(1500)])
-add([query(60, "big") for _ in range(800)])
-add([(ri(40, 60), ri(40, 60), ri(0, 60)) for _ in range(800)])
-add([edge() for _ in range(3000)])
-# hidden: big
-BIG = [
-    lambda: query(MAXV, "big"),
-    lambda: query(MAXV, "any"),
-    lambda: (MAXV, MAXV, peak(MAXV, MAXV)),
-    lambda: (ri(1, MAXV), ri(1, MAXV), ri(0, MAXV)),
-    lambda: (ri(MAXV - 100, MAXV), ri(1, 50), ri(1, 50)),
-    lambda: (MAXV, MAXV, ri(1, MAXV)),
-]
-for seed, kinds in [(1, [0]), (2, [0]), (3, [1]), (4, [2]), (5, [0, 1]), (6, [3]), (7, [4]), (8, [0, 4]),
-                    (9, [5]), (10, [0]), (11, [0, 2]), (12, [1, 3]), (13, [0]), (14, [2, 5]), (15, [0]),
-                    (16, [0, 1, 2, 3, 4, 5]), (17, [0])]:
-    random.seed(19020 + seed)
-    pe = 0.003 if seed % 3 else 0.0     # most big tests also hold a few edge queries
-    add([edge() if rnd() < pe else BIG[kinds[i % len(kinds)]]() for i in range(MAXQ)])
+add(7, [ri(0, MAXH)], [])
+add(MAXK, [5, 5], [(0, 1)])
+add(3, rand_h(6, 20), [])
+add(4, [500, 100, MAXH, 0, 300, 1000, 0, 7, 7], path(9), relabel=False)
+add(2, rand_h(30, MAXH), tree_plus(30, 60, True))
+add(MAXK, walls(40, MAXH, 5), tree_plus(40, 45))
+add(3, rand_h(12, 30), [(u, v) for u in range(12) for v in range(u + 1, 12)])
+add(1, rand_h(35, MAXH), tree_plus(15, 20, True) + [(u + 15, v + 15) for u, v in tree_plus(20, 22)])
+add(2, zigzag(40, 1000, 60), path(40))
 
+# hidden: big
+N, M = MAXN, MAXM
+add(2, rand_h(N, MAXH), tree_plus(N, M, True))
+add(MAXK, rand_h(N, MAXH), tree_plus(N, M, True))
+add(1, rand_h(N, MAXH), tree_plus(N, M))
+add(3, rand_h(N, 50), tree_plus(N, M, True))
+add(57, [123456789] * N, tree_plus(N, M, True))
+add(2, zigzag(N, MAXH, 3000000), path(N))
+add(5, walls(N, MAXH, 7), tree_plus(N, M))
+add(MAXK, walls(N, MAXH, 4), path(N))
+h, es = grid(250, 200, MAXH)
+add(3, h, es)
+h, es = grid(250, 200, 10 ** 6)
+add(2, h, es)
+add(2, [MAXH] + rand_h(N - 1, MAXH), [(0, v) for v in range(1, N)])
+add(4, [0] + rand_h(N - 1, MAXH), [(0, v) for v in range(1, N)])
+add(2, [MAXH - 10000 - i * 7000 + ri(0, 9000) for i in range(N)], path(N), relabel=False)
+add(10, rand_h(20000, MAXH), tree_plus(20000, M, True))
+q = N // 4
+add(6, rand_h(N, MAXH), [(u + c * q, v + c * q) for c in range(4) for u, v in tree_plus(q, M // 4)])
+add(MAXK, zigzag(N, MAXH, 20000000), tree_plus(N, M))
+add(3, [ri(0, 10 ** 8) if i % 2 else ri(9 * 10 ** 8, MAXH) for i in range(N)], tree_plus(N, M, True))
+
+for t in tests:
+    assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

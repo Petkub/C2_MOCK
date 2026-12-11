@@ -1,122 +1,189 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-import os, random
+import itertools, os, random
 
-random.seed(810451)
-MAXN, MAXT = 100000, 10 ** 9
+random.seed(1302002)
+MAXN, MAXK, MAXL = 1000000, 50, 250
 tests = []
 
 
-def add(k, t):
-    n = len(t)
-    assert 1 <= n <= MAXN and 1 <= k <= n
-    assert all(1 <= x <= MAXT for x in t)
-    tests.append(f"{n} {k}\n" + " ".join(map(str, t)) + "\n")
+def add(text, words):
+    assert 1 <= len(text) <= MAXN and set(text) <= set("abcdefghijklmnopqrstuvwxyz ")
+    assert text[0] != " " and text[-1] != " "
+    assert 1 <= len(words) <= MAXK and sum(map(len, words)) <= MAXL
+    for w in words:
+        assert len(w) >= 1 and set(w) <= set("abcdefghijklmnopqrstuvwxyz?")
+    tests.append("\n".join([text, str(len(words))] + words) + "\n")
 
 
-def relabel(t, big):
-    """replace type numbers by distinct random labels (up to 10^9 when big)"""
-    used = sorted(set(t))
-    hi = MAXT if big else max(len(used) * 3, 10)
-    lab = random.sample(range(1, hi + 1), len(used))
-    m = dict(zip(used, lab))
-    return [m[x] for x in t]
+def fix_ends(t):
+    t = list(t)
+    if t[0] == " ":
+        t[0] = "a"
+    if t[-1] == " ":
+        t[-1] = "a"
+    return "".join(t)
 
 
-def uniform(n, m):
-    return [random.randint(1, m) for _ in range(n)]
+def rtext(n, alpha, space=0.0):
+    return fix_ends("".join(" " if random.random() < space else random.choice(alpha) for _ in range(n)))
 
 
-def rare(n, common, rares, gaps, tail, late=False):
-    """`common` frequent types everywhere, rare types (labels common+1 .. common+rares) at spaced positions:
-    the gaps between consecutive rare items are drawn from `gaps` (a (lo, hi) range), the last rare item is
-    `tail` positions before the end; late: the longest gaps come last"""
-    t = [random.randint(1, common) for _ in range(n)]
-    g = [random.randint(*gaps) for _ in range(n // gaps[0] + 1)]
-    if late:
-        g.sort(reverse=True)
-    pos, j = n - 1 - tail, 0
-    while pos >= 0:
-        t[pos] = common + random.randint(1, rares)
-        pos -= g[j]
-        j += 1
-    return t
+def words_text(n, vocab):
+    """words from a vocabulary separated by single spaces, exactly n characters"""
+    out = []
+    size = 0
+    while size < n:
+        w = random.choice(vocab)
+        out.append(w)
+        size += len(w) + 1
+    return fix_ends(" ".join(out)[:n])
 
 
-def tailfix(t, k, x):
-    """the last x items get only k - 1 of the types that occur in t"""
-    keep = random.sample(sorted(set(t)), k - 1)
-    return t[:len(t) - x] + [random.choice(keep) for _ in range(x)]
+def from_text(t, cnt, lo, hi, wild=0.0):
+    """keywords cut out of the text (so they occur), some letters turned into '?'"""
+    ws = []
+    for _ in range(cnt):
+        L = random.randint(lo, hi)
+        s = random.randint(0, len(t) - L)
+        w = "".join("?" if (c == " " or random.random() < wild) else c for c in t[s:s + L])
+        ws.append(w)
+    return ws
 
 
-def runs(n, m, mean):
-    """runs of one type with random lengths 1 .. 2 * mean"""
-    t = []
-    while len(t) < n:
-        t += [random.randint(1, m)] * random.randint(1, 2 * mean)
-    return t[:n]
+def rword(L, alpha):
+    return "".join(random.choice(alpha) for _ in range(L))
 
 
-def cyc(n, m, noise):
-    """a fixed order of m types repeated, with a few positions changed"""
-    p = list(range(1, m + 1))
-    random.shuffle(p)
-    t = [p[i % m] for i in range(n)]
-    for _ in range(noise):
-        t[random.randrange(n)] = random.randint(1, m)
-    return t
+def cap(ws):
+    """keep the keywords while the total length stays within MAXL"""
+    out, tot = [], 0
+    for w in ws:
+        if len(out) < MAXK and tot + len(w) <= MAXL:
+            out.append(w)
+            tot += len(w)
+    return out
 
+
+def pat(alpha, L, q):
+    """a random keyword of length L with q question marks"""
+    w = [random.choice(alpha) for _ in range(L)]
+    for p in random.sample(range(L), q):
+        w[p] = "?"
+    return "".join(w)
+
+
+VOCAB = ["the", "cat", "sat", "on", "a", "mat", "and", "dog", "ran", "to", "school", "rain", "is", "not", "in",
+         "spain", "banana", "band", "ana", "can", "cannot", "see", "sea", "is", "it", "at", "tea", "eat"]
 
 # samples
-add(3, [5, 2, 5, 5, 7, 2, 2, 7])
-add(4, [3, 1, 3, 1, 2])
-add(1, [4, 4, 4, 4, 4, 4])
-add(4, [1, 3, 1, 7, 3, 4, 6, 3, 7, 1])
-add(3, [9, 4, 4, 9, 1, 4, 1, 1, 9, 9, 4, 4])
+add("banana bandana", ["ana", "b?n"])
+add("to be or not to be", ["o?b", "not", "zz"])
+add("hello world", ["abc"])
+add("mississippi", ["ss", "i?p", "si"])
+add("the cat sat on the mat", ["at", "c?t", "?he"])
 # hidden: small (brute checks these)
-add(1, [7])
-add(3, [1, 2, 3, 1, 2, 3, 4, 4, 4, 4])                      # the tail decides (answer 6)
-add(2, [8, 8])
-add(6, [6, 1, 5, 2, 4, 3])
-add(30, relabel(uniform(30, 29), True))                      # K = N, a repeated type: -1
-add(7, relabel(rare(500, 6, 2, (20, 60), 120), False))     # long tail without rare types
-add(25, relabel(tailfix(runs(3000, 40, 6), 25, 900), False))
-add(40, relabel(cyc(4000, 45, 300), False))
-add(300, relabel(tailfix(uniform(20000, 330), 300, 2500), False))
-# hidden: big (N = 100000)
+add("a", ["a"])
+add("a", ["b", "?", "aa"])
+add("ab cd ef", ["??", "b?c"])
+t = rtext(2000, "abcd", 0.05); add(t, cap(from_text(t, 10, 3, 12, 0.2) + [rword(4, "abcd") for _ in range(10)]))
+t = words_text(3000, VOCAB); add(t, cap(from_text(t, 20, 2, 10, 0.1) + ["cat", "is", "s?a", "zz", "an?"]))
+t = "ab" * 1000 + "c"; add(t, ["ab", "ba", "c"])
+add("abcdef xabcdef", ["abc", "def", "bcde", "f?x"])
+t = rtext(2500, "ab", 0.02); add(t, cap(from_text(t, 30, 3, 12, 0.15)))
+t = rtext(3000, "abc"); add(t, cap([pat("abc", random.randint(2, 6), random.randint(0, 2)) for _ in range(30)]))
+t = rtext(1500, "ab"); add(t, cap(["a" * 30 + "b"] + from_text(t, 15, 5, 40, 0.5)))
+# hidden: big
 N = MAXN
-add(5, relabel(rare(N, 4, 1, (5000, 15000), 47500), False))       # the tail decides
-add(5, relabel(rare(N, 4, 1, (12500, 25000), 1000, True), True))  # the last inner gap decides
-add(9, relabel(rare(N, 7, 3, (1, 35000), 40000), False))
-add(30, relabel(rare(N, 28, 5, (4000, 15000), 12500, True), True))
-add(1500, relabel(tailfix(uniform(N, 1500), 1500, 35000), False))
-t = [2101] + uniform(N - 2, 2100) + [2101]
-add(len(set(t)), relabel(t, True))                                 # a type only at both ends: answer N - 1
-add(1250, relabel(tailfix(uniform(N, 1250), 1250, 50000), False))
-add(50, relabel(tailfix(uniform(N, 50), 50, 55000), True))
-add(100, relabel(tailfix(runs(N, 120, 150), 100, 45000), False))
-t = runs(N, 40, 75)
-t[N - N // 100:] = cyc(N // 100, 40, 0)                            # every type occurs near the end
-t[N // 400] = t[N - N // 100 - 5] = 41
-add(len(set(t)), relabel(t, True))                                 # a type only twice, far apart
-add(4000, relabel(tailfix(uniform(N, 10000), 4000, 45000), True))
-add(10000, relabel(cyc(N, 10000, 0), False))                      # answer = K
-add(4750, relabel(tailfix(cyc(N, 5000, 1500), 4750, 20000), True))
-add(15000, relabel(cyc(N, 15001, 1), False))
-t = tailfix(rare(N, 12, 4, (2500, 10000), 0, True), 14, 55000)
-add(14, relabel(t, False))
-t = relabel(uniform(N, 2500), False)
-add(len(set(t)) + 1, t)                                            # -1
-add(1, relabel(uniform(N, 2), True))                               # K = 1
-t = [1] + [random.randint(2, 50) for _ in range(N - 1)]
-add(len(set(t)), relabel(t, True))                                 # type 1 only first: answer N
-t = rare(N, 10, 1, (500, 20000), 0, True)
-t[-1] = 11
-add(11, relabel(t, False))                                         # a rare item at the very end
-add(2, relabel(tailfix(runs(N, 2, 10000), 2, 60000), False))
-add(N, list(range(1, N + 1)))                                      # K = N, all different
+L26 = "abcdefghijklmnopqrstuvwxyz"
 
-for t in tests:
-    assert t.endswith("\n") and "  " not in t and " \n" not in t
+
+# v7.1: ten weak max tests were replaced by tests with both about 10^5..4*10^5 highlighted runs and
+# 3*10^7..4*10^7 occurrences, so that inserting the brackets one by one (string::insert, O(N * runs)) and storing
+# every occurrence then sorting them (also over 256 MB) both fail. The old tests keep their random draws (skip),
+# the new ones use their own generator, so the other tests stay the same.
+rk = random.Random(71064)
+
+
+def skip(*a):
+    pass
+
+
+def blocks(n, letter, lo, hi, gaps, inner="", p_inner=0.0):
+    """blocks of `letter` (sometimes an `inner` letter) of length lo..hi, each followed by one gap from `gaps`"""
+    out, size = [], 0
+    while size < n:
+        b = "".join(rk.choice(inner) if rk.random() < p_inner else letter for _ in range(rk.randint(lo, hi)))
+        b += rk.choice(gaps)
+        out.append(b)
+        size += len(b)
+    t = "".join(out)[:n]
+    return t if t[-1] == letter else t[:-1] + letter
+
+
+def ablock_words(n, lo, hi, other, p_other):
+    """words of mostly 'a' (length lo..hi) separated by single spaces, exactly n characters"""
+    out, size = [], 0
+    while size <= n:
+        w = "".join(rk.choice(other) if rk.random() < p_other else "a" for _ in range(rk.randint(lo, hi)))
+        out.append(w)
+        size += len(w) + 1
+    return fix_ends(" ".join(out)[:n])
+
+
+def fill(ws, pool):
+    """the keywords ws, then copies of the short keywords in pool up to 50 keywords"""
+    ws = list(ws)
+    while len(ws) < MAXK and sum(map(len, ws)) + max(map(len, pool)) <= MAXL:
+        ws.append(rk.choice(pool))
+    return ws
+
+
+def sprinkle(t, ch, rate):
+    return fix_ends("".join(ch if random.random() < rate else c for c in t))
+
+
+add("a" * N, cap(["a" * (m - 1) + "b" for m in range(5, 25)]))                                  # nothing found
+add("a" * N, ["a" * 120 + "?", "a" * 120 + "?b"])                                              # everything
+add(fix_ends(("ab " * N)[:N]), ["ab"])                                                       # many runs
+add(fix_ends(("ab " * N)[:N]), ["ab", "b?a"])                                                # one run
+add(("abcd" * N)[:N], ["ab", "cd"])                                                          # touching runs
+add(fix_ends(("abc " * N)[:N]), ["ab", "c", "bc"])                                            # touching, many runs
+t = rtext(N, L26, 0.15); skip(t, cap([pat(L26, 3, 1) for _ in range(50)]))
+add(blocks(N, "a", 1, 7, "b"), fill(["aa", "aaa", "aaaa"], ["a"]))                              # 200000 runs
+# v6.0.2: this test was replaced; its random draws stay so that the later tests stay the same
+t = rtext(N, L26, 0.0); cap([pat(L26, 2, 0) for _ in range(50)])
+# every keyword occurs at every position: about 5 * 10^7 occurrences in all
+ws = []
+for L in range(1, 6):
+    pats = ["".join(p) for p in itertools.product("a?", repeat=L)]
+    ws += [pats[(3 * i + L) % len(pats)] for i in range(10)]
+add("a" * N, ws)
+t = rtext(N, "ab", 0.0); skip(t, cap([pat("ab", random.randint(7, 9), random.randint(0, 1)) for _ in range(30)]))
+add(blocks(N, "a", 1, 6, ["c", "c", "c", "bc"]), fill(["aab", "a?b", "aa"], ["a"]))                 # aab beats a later a
+t = rtext(N, "ab", 0.08); skip(t, cap([pat("ab", random.randint(3, 10), 1) for _ in range(35)]))
+add(ablock_words(N, 1, 7, "b", 0.05), fill(["ab", "ba", "aba", "aa"], ["a"]))             # words, spaces
+t = rtext(N, "abcd", 0.1); skip(t, cap([pat("abcd", random.randint(4, 6), random.randint(0, 2)) for _ in range(50)]))
+add(blocks(N, "z", 1, 6, ["x", "x", "yx"]), fill(["zzy", "zz", "zzz"], ["z"]))
+t = words_text(N, VOCAB); add(t, ["school", "spain", "cannot", "banana", "tea", "s?a"])
+t = words_text(N, VOCAB); skip(t, ["a?c", "e?t", "n?s", "t?c", "n?n"])
+t = fix_ends("".join("a" if rk.random() < 0.74 else rk.choice("bcdefghij") for _ in range(N)))
+add(t, fill(["ja", "aa", "aaa", "aaaa"], ["a"]))                                          # random gap letters
+t = words_text(N, ["x", "y", "z", "xy", "yz", "zx", "xyz"]); skip(t, cap(from_text(t, 30, 6, 9, 0.1)))
+add(blocks(N, "a", 1, 7, "cd", "b", 0.1), fill(["ab", "ba", "aab", "bb"], ["a"]))     # b inside blocks
+t = sprinkle("a" * N, "b", 0.003)
+add(t, cap(["a" * m for m in (30, 60, 90)] + ["a" * 40 + "?" + "a" * 20]))                     # long matches, gaps
+t = sprinkle(("aab" * N)[:N], "c", 0.01)
+skip(t, cap(["aab" * 15 + "aac"] * 4 + ["aac", "caa"]))
+add(blocks(N, "a", 1, 5, "c", "b", 0.12), fill(["a?b", "b?a", "a?a?b", "aa"], ["a"]))         # ? inside
+t = sprinkle(rtext(N, "a", 0.0), "b", 0.05); skip(t, cap(["a" * 30 + "?" * 10] * 5 + ["b?b", "ab"]))
+add(ablock_words(N, 1, 7, "a", 0.0), fill(["aa", "aaa", "aaaaa"], ["a"]))                       # a-words, spaces
+t = rtext(N, L26, 0.05); skip(t, cap(from_text(t, 40, 3, 3, 0.0) + [pat(L26, 2, 1) for _ in range(6)]))
+add(blocks(N, "a", 1, 3, "b"), fill(["aa"], ["a"]))                                             # 333000 runs
+t = rtext(N, "ab", 0.0); skip(t, cap(from_text(t, 30, 3, 12, 0.0)))
+add(blocks(N, "q", 1, 6, ["s", "s", "rs"], "r", 0.05), fill(["qqr", "rq", "qq", "qrq"], ["q"]))
+t = words_text(N, ["ab", "ba", "abc", "cab", "bca", "cc", "a", "b", "c", "abcab"])                # many runs, mixed lengths
+add(t, cap(["ab", "c?b", "?ca", "abca", "b?b", "cab?", "a?c?b"]))
+
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:

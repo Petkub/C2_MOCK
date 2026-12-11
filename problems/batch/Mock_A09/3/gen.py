@@ -1,122 +1,97 @@
 # Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# Integer randomness only (randint), so every machine rebuilds the same files.
 import os, random
 
-R = random.Random(9031)
-ri = R.randint
-MAXN, MAXV = 100000, 10 ** 6
+random.seed(910101)
+MAXN, MAXA, MAXC = 100000, 10 ** 9, 10 ** 4
 tests = []
 
 
-def add(T, c, E):
-    n = len(T)
-    assert 1 <= n <= MAXN and len(c) == n and len(E) == n
-    assert all(0 <= x <= MAXV for x in T + c + E)
-    tests.append("%d\n%s\n%s\n%s\n" % (n, " ".join(map(str, T)), " ".join(map(str, c)), " ".join(map(str, E))))
+def add(a, c):
+    n = len(a)
+    assert 1 <= n <= MAXN and len(c) == n
+    assert all(-MAXA <= x <= MAXA for x in a) and all(1 <= x <= MAXC for x in c)
+    tests.append(f"{n}\n" + " ".join(map(str, a)) + "\n" + " ".join(map(str, c)) + "\n")
 
 
-def chance(p):
-    return ri(1, 100) <= p
+def ri(lo, hi):
+    """uniform integer in [lo, hi] (faster than randint, still deterministic)"""
+    return lo + int(random.random() * (hi - lo + 1))
 
 
-def homework(c, p, lo, hi, cap=MAXV):
-    """E_i on about p% of the days: lo..hi percent of the hours still free (so a plan always exists)"""
-    E, slack = [], 0
-    for x in c:
-        slack += x
-        e = 0
-        if chance(p) and slack > 0:
-            e = min(cap, slack * ri(lo, hi) // 100)
-        E.append(e)
-        slack -= e
-    return E
+def clamp(x):
+    return max(-MAXA, min(MAXA, x))
 
 
-def fail_at(c, E, d):
-    """make day d impossible: the homework due on day d is one hour more than all the hours still free"""
-    slack = sum(c[:d + 1]) - sum(E[:d + 1]) + E[d]
-    assert slack + 1 <= MAXV
-    E = E[:]
-    E[d] = slack + 1
-    return E
+def cs(n, lo, hi):
+    return [ri(lo, hi) for _ in range(n)]
+
+
+def skew(n):
+    """flexibilities of very different sizes: many large, a few tiny"""
+    return [ri(1, 3) if random.random() < 0.05 else ri(100, MAXC) for _ in range(n)]
+
+
+def noisy_line(n, start, step, noise):
+    """a_i = start + i * step + noise (a rising or falling line)"""
+    return [clamp(start + i * step + ri(-noise, noise)) for i in range(n)]
 
 
 # samples
-add([3, 8, 5, 1, 6], [4, 2, 3, 2, 2], [0, 3, 0, 3, 1])
-add([6, 3, 8, 1, 4], [2, 1, 0, 5, 3], [0, 1, 3, 0, 2])
-add([4, 0, 7], [2, 5, 3], [0, 0, 0])
-add([4, 0, 3, 2, 9, 7, 9], [5, 1, 1, 5, 1, 5, 5], [4, 0, 2, 2, 0, 0, 3])
-add([3, 6, 2], [1, 2, 2], [0, 3, 2])
-
+add([6, 2, 9, 4, 3], [1, 3, 2, 1, 2])
+add([0, 0, 0, 0], [3, 1, 1, 3])
+add([-5, 1, 2, 8], [4, 1, 1, 7])
+add([1000000000], [1])
+add([-7, 12, -30, 5, 5, 41, 0], [2, 5, 1, 1, 3, 10, 4])
 # hidden: small (brute checks these)
-add([7], [0], [0])
-add([7], [3], [3])
-add([0], [5], [6])
-add([5, 4, 3, 2, 1, 1, 1, 1], [2, 2, 2, 2, 2, 2, 2, 2], [1, 0, 1, 0, 1, 0, 1, 6])   # early homework is costly
-for n, cv, tv, p in ((12, 6, 9, 50), (40, 25, 1000, 40), (60, 30, MAXV, 60)):
-    c = [ri(0, cv) for _ in range(n)]
-    add([ri(0, tv) for _ in range(n)], c, homework(c, p, 20, 100))
-c = [ri(0, 20) for _ in range(50)]
-add(sorted([ri(0, 50) for _ in range(50)], reverse=True), c, homework(c, 40, 30, 100))
-c = [ri(1, 20) for _ in range(50)]
-add([ri(0, 9) for _ in range(50)], c, fail_at(c, homework(c, 50, 10, 90), 31))
-c = [ri(0, 5) for _ in range(2000)]
-add([ri(0, MAXV) for _ in range(2000)], c, homework(c, 30, 30, 100))
-
-
-# hidden: max size
-def big(tshape, cshape, p, lo, hi, fail=None):
-    n = MAXN
-    if tshape == "rand":
-        T = [ri(0, MAXV) for _ in range(n)]
-    elif tshape == "down":                      # early days pay more: deadlines force costly hours
-        T = sorted((ri(0, MAXV) for _ in range(n)), reverse=True)
-    elif tshape == "up":
-        T = sorted(ri(0, MAXV) for _ in range(n))
-    elif tshape == "max":
-        T = [MAXV] * n
-    elif tshape == "few":                       # many equal pays
-        T = [ri(1, 5) * 200000 for _ in range(n)]
-    elif tshape == "zigzag":                    # cheap and dear days alternate
-        T = [ri(0, 1000) if i % 2 else ri(MAXV - 1000, MAXV) for i in range(n)]
-    elif tshape == "waves":                     # pay falls inside each block of 1000 days
-        T = [MAXV - (i % 1000) * 1000 + ri(0, 999) - 999 for i in range(n)]
-    if cshape == "rand":
-        c = [ri(0, MAXV) for _ in range(n)]
-    elif cshape == "max":
-        c = [MAXV] * n
-    elif cshape == "high":
-        c = [ri(MAXV - 1000, MAXV) for _ in range(n)]
-    elif cshape == "gaps":                      # most days have no free time
-        c = [ri(0, MAXV) if chance(20) else 0 for _ in range(n)]
-    E = homework(c, p, lo, hi)
-    if fail is not None:
-        E = fail_at(c, E, fail)
-    assert sum(E) >= 5 * 10 ** 8                # an hour-by-hour method has no chance
-    add(T, c, E)
-
-
-big("rand", "rand", 30, 10, 100)
-big("rand", "rand", 80, 30, 100)
-big("down", "rand", 40, 20, 100)
-big("down", "high", 60, 50, 100)
-big("down", "max", 100, 90, 100)
-big("up", "rand", 40, 20, 100)
-big("max", "max", 50, 30, 100)
-big("max", "max", 100, 100, 100)                # every hour is homework: the answer is 0
-big("few", "rand", 50, 20, 100)
-big("zigzag", "high", 70, 40, 100)
-big("zigzag", "gaps", 12, 50, 100)
-big("waves", "rand", 50, 30, 100)
-big("waves", "max", 90, 70, 100)
-big("rand", "high", 5, 100, 100)                # few homeworks, each taking everything still free
-big("down", "rand", 100, 85, 100, fail=MAXN - 1) # the last homework cannot be finished
-big("zigzag", "rand", 100, 85, 100, fail=MAXN - 7)
-big("rand", "max", 50, 30, 100)
+add([3, 3], [1, 1])
+add([-1000000000, 1000000000], [1, 1])
+add([1000000000, -1000000000], [1, 1])
+add([ri(-10, 10) for _ in range(8)], cs(8, 1, 3))
+add([ri(-100, 100) for _ in range(50)], cs(50, 1, 10))
+add([ri(-MAXA, MAXA) for _ in range(300)], cs(300, 1, MAXC))
+add(noisy_line(1500, 5000, -3, 40), cs(1500, 1, 20))
+add([7] * 2000, skew(2000))
+add(noisy_line(2000, -MAXA, 900000, 3000000), cs(2000, 1, 50))
+add([ri(-MAXA, MAXA) for _ in range(3000)], skew(3000))
+# hidden: big (N = 100000)
+N = MAXN
+add([ri(-MAXA, MAXA) for _ in range(N)], cs(N, 1, MAXC))
+add([ri(-MAXA, MAXA) for _ in range(N)], cs(N, 1, 20))
+add([ri(-MAXA, MAXA) for _ in range(N)], skew(N))
+add(noisy_line(N, MAXA - 10 ** 6, -19000, 10 ** 6), cs(N, 1, MAXC))       # falling line
+add(noisy_line(N, MAXA - 10 ** 6, -19000, 10 ** 6), skew(N))
+add(noisy_line(N, -MAXA, 19000, 3 * 10 ** 8), cs(N, 1, 100))              # rising line with big noise
+add(noisy_line(N, -MAXA, 20000, 10 ** 7), cs(N, 1, MAXC))
+add(noisy_line(N, 0, 0, 10 ** 6), cs(N, 1, 1000))                          # a crowd around 0
+a = [ri(-MAXA, MAXA) for _ in range(N)]
+a[0], a[-1] = MAXA, -MAXA
+c = cs(N, 5000, MAXC)
+c[0] = c[-1] = 1
+add(a, c)                                                                   # the answer exceeds 10^9
+a = sorted(ri(-MAXA, MAXA) for _ in range(N))
+for _ in range(30):                                                         # a sorted street with a few jumps
+    i = ri(0, N - 1)
+    a[i] = clamp(a[i] + ri(-10 ** 8, 10 ** 8))
+add(a, cs(N, 1, MAXC))
+a = sorted(ri(-MAXA, MAXA) for _ in range(N))
+i = ri(N // 3, 2 * N // 3)
+a[i], a[i + 1] = a[i + 1] + 5 * 10 ** 7, a[i] - 5 * 10 ** 7                  # one big local swap
+add([clamp(x) for x in a], skew(N))
+add([ri(-MAXA, MAXA) for _ in range(N)], [1] * N)                           # all flexibilities 1
+add([ri(-MAXA, MAXA) for _ in range(N)], [MAXC] * N)                        # all flexibilities 10^4
+add([5] * N, cs(N, 1, 3))                                                   # everybody at the same place
+a = []
+for blk in range(100):                                                      # rising blocks, each falling inside
+    base = -MAXA + blk * 2 * 10 ** 7
+    a += [base + 10 ** 7 - 5000 * j + ri(-2000, 2000) for j in range(N // 100)]
+add(a, cs(N, 1, 50))
+a = [MAXA - 20000 * i for i in range(N)]                                    # strictly falling, very flexible middle
+add(a, [1 if i in (0, N - 1) or i % 997 == 0 else ri(5000, MAXC) for i in range(N)])
+add(list(range(-N // 2, N - N // 2)), cs(N, 1, MAXC))                        # already in order: 0
 
 for t in tests:
     assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
-    with open("tests/%02d.in" % i, "w") as f:
+    with open(f"tests/{i:02d}.in", "w") as f:
         f.write(t)

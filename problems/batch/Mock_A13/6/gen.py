@@ -1,9 +1,9 @@
 # Writes tests/NN.in for this problem. Samples first (01..04, 05 is a hidden ordinary test), then hidden tests.
 import os, random
 
-random.seed(17506)
+random.seed(18306)
 rnd = random.random
-NMAX, CMAX = 100000, 10 ** 9
+NMAX, V = 200000, 10 ** 9
 tests = []
 
 
@@ -11,165 +11,121 @@ def ri(a, b):
     return a + int(rnd() * (b - a + 1))
 
 
-def shuffle(a):
-    for i in range(len(a) - 1, 0, -1):
-        j = int(rnd() * (i + 1))
-        a[i], a[j] = a[j], a[i]
-    return a
+def add(d, songs):
+    n = len(songs)
+    assert 1 <= n <= NMAX and 0 <= d <= V
+    assert all(1 <= t <= V and 1 <= w <= V for t, w in songs)
+    tests.append(f"{n} {d}\n" + "".join(f"{t} {w}\n" for t, w in songs))
 
 
-def add(n, cost, edges):
-    assert 1 <= n <= NMAX and len(cost) == n and len(edges) == n - 1
-    assert all(1 <= x <= CMAX for x in cost)
-    par = list(range(n + 1))                 # DSU: the edges must form a tree
-
-    def find(x):
-        while par[x] != x:
-            par[x] = par[par[x]]
-            x = par[x]
-        return x
-    for u, v in edges:
-        assert 1 <= u <= n and 1 <= v <= n and u != v
-        a, b = find(u), find(v)
-        assert a != b
-        par[a] = b
-    s = [f"{n}\n", " ".join(map(str, cost)) + "\n"]
-    s += [f"{u} {v}\n" for u, v in edges]
-    tests.append("".join(s))
+def clamp(x):
+    return max(1, min(V, x))
 
 
-def case(n, edges, cost, root=None):
-    """random labels (spot `root` of the build becomes spot 1 if given), random edge order and direction"""
-    perm = shuffle(list(range(1, n + 1)))
-    if root is not None:
-        k = perm.index(1)
-        perm[k], perm[root - 1] = perm[root - 1], perm[k]
-    new_cost = [0] * n
-    for v in range(1, n + 1):
-        new_cost[perm[v - 1] - 1] = cost[v - 1]
-    es = [(perm[u - 1], perm[v - 1]) if rnd() < 0.5 else (perm[v - 1], perm[u - 1]) for u, v in edges]
-    add(n, new_cost, shuffle(es))
-
-
-# ---- tree shapes (vertex 1 .. n, edges (parent, child))
-def rand_tree(n, spread=None):
-    """parent of v is a random earlier vertex (spread: only among the last `spread` ones -> deep tree)"""
-    return [(ri(1 if spread is None else max(1, v - spread), v - 1), v) for v in range(2, n + 1)]
-
-
-def path(n):
-    return [(v - 1, v) for v in range(2, n + 1)]
-
-
-def star(n):
-    return [(1, v) for v in range(2, n + 1)]
-
-
-def spider(n, hub_deg):
-    """hub 1 with hub_deg children; the other vertices hang under random children (legs of length 2-3)"""
-    e = [(1, v) for v in range(2, hub_deg + 2)]
-    for v in range(hub_deg + 2, n + 1):
-        e.append((ri(2, v - 1) if rnd() < 0.3 else ri(2, hub_deg + 1), v))
-    return e
-
-
-def broom(n, handle):
-    """a path of `handle` vertices, all other vertices are leaves of its last vertex"""
-    return path(handle) + [(handle, v) for v in range(handle + 1, n + 1)]
-
-
-def two_hubs(n, gap):
-    """hubs 1 and 2 joined by a path of `gap` vertices, the rest split between the two hubs as leaves"""
-    e, prev = [], 1
-    for v in range(3, gap + 3):
-        e.append((prev, v))
-        prev = v
-    e.append((prev, 2))
-    rest = list(range(gap + 3, n + 1))
-    for i, v in enumerate(rest):
-        e.append((1 if i % 2 == 0 else 2, v))
-    return e
-
-
-def hub_and_tree(n, hub_deg):
-    """a random tree on the first n - hub_deg vertices, then hub_deg leaves on one random vertex of it"""
-    m = n - hub_deg
-    e = rand_tree(m)
-    h = ri(1, m)
-    return e + [(h, v) for v in range(m + 1, n + 1)]
-
-
-def caterpillar(n):
-    """a spine of n / 2 vertices, each with one leaf"""
-    k = n // 2
-    return path(k) + [(v - k, v) for v in range(k + 1, n + 1)]
-
-
-def costs(n, lo, hi):
+def weights(n, lo, hi):
     return [ri(lo, hi) for _ in range(n)]
 
 
-def hub_costs(n, hub_list, lo, hi, hub_lo, hub_hi):
-    c = costs(n, lo, hi)
-    for h in hub_list:
-        c[h - 1] = ri(hub_lo, hub_hi)
-    return c
+def uniform(n, tlo, thi, wlo, whi):
+    return list(zip([ri(tlo, thi) for _ in range(n)], weights(n, wlo, whi)))
+
+
+def grid(n, base, d, k, wlo, whi):
+    """tempos on the grid base, base + d, ..., base + k d: neighbours differ by exactly d"""
+    return list(zip([base + ri(0, k) * d for _ in range(n)], weights(n, wlo, whi)))
+
+
+def walk(n, start, d, tlo, thi, wlo, whi, exact=0.7, jump=0.0):
+    """tempo moves by exactly +-d (probability exact) or by less than d; rarely jumps anywhere"""
+    t, out = start, []
+    for _ in range(n):
+        if rnd() < jump:
+            t = ri(tlo, thi)
+        elif rnd() < exact:
+            t += d if rnd() < 0.5 else -d
+        else:
+            t += ri(-d, d)
+        if t < tlo or t > thi:
+            t = ri(tlo, thi)
+        out.append(t)
+    return list(zip(out, weights(n, wlo, whi)))
+
+
+def two_tracks(n, a, d, gap, wlo, whi, spread):
+    """songs alternate at random between two tempo bands gap > d apart; each band varies by less than d"""
+    out = []
+    for _ in range(n):
+        base = a if rnd() < 0.5 else a + gap
+        out.append((base + ri(0, spread), ri(wlo, whi)))
+    return out
+
+
+def sweep(n, tlo, thi, wlo, whi, noise, down=False):
+    """tempos rise (or fall) slowly over the show with a little noise"""
+    out = []
+    for i in range(n):
+        x = tlo + (thi - tlo) * i // max(1, n - 1)
+        out.append((clamp(x + ri(-noise, noise)), ri(wlo, whi)))
+    return out[::-1] if down else out
+
+
+def traps(n, d, wlo, whi):
+    """a steady band of tempos plus rare loud songs far below or exactly d + 1 above"""
+    out = []
+    for _ in range(n):
+        r = rnd()
+        if r < 0.03:
+            out.append((ri(1, 5000), ri(whi // 2, whi)))
+        elif r < 0.06:
+            out.append((10000 + d + 1 + ri(0, d), ri(whi // 2, whi)))
+        else:
+            out.append((10000 + ri(0, d), ri(wlo, whi)))
+    return out
 
 
 # ---- samples
-add(10, [3, 6, 1, 6, 1, 6, 7, 5, 9, 4],
-    [(1, 2), (2, 3), (3, 4), (2, 5), (1, 6), (3, 7), (3, 8), (3, 9), (5, 10)])
-add(8, [5, 4, 2, 3, 2, 3, 7, 6], [(1, 2), (1, 3), (3, 4), (2, 5), (3, 6), (3, 7), (3, 8)])
-add(5, [9, 2, 1, 9, 6], [(1, 2), (1, 3), (2, 4), (3, 5)])
-add(7, [6, 1, 4, 7, 3, 5, 5], [(1, 2), (1, 3), (2, 4), (2, 5), (2, 6), (3, 7)])
+add(10, [(125, 7), (100, 4), (108, 3), (131, 6), (112, 5), (122, 2)])
+add(8, [(127, 3), (120, 5), (118, 11), (125, 5), (96, 12), (107, 4), (126, 7)])
+add(250000000, [(349939064, 63836777), (211864642, 39049700), (258227948, 149220810), (207371949, 169288977),
+                (883212635, 177468203), (123547464, 134384100), (313881584, 651266), (511355337, 75145948),
+                (599034904, 7610479), (656413881, 133452705)])
+add(4, [(100, 5), (97, 18), (110, 2), (106, 9), (110, 6), (95, 22), (112, 13), (97, 26), (90, 21), (109, 30),
+        (95, 21), (97, 23)])
 # ---- hidden, ordinary
-case(12, rand_tree(12, 3), costs(12, 1, 20))
+add(6, [(118, 9), (124, 4), (130, 8), (112, 6), (136, 3), (121, 10), (127, 5), (115, 7)])
 
 # ---- small hidden tests (checked by brute force)
-add(1, [ri(1, CMAX)], [])
-add(2, [7, 3], [(2, 1)])
-# spot 1 is a leaf, its neighbour is expensive: the cheapest staff spot is two paths away from spot 1
-case(5, [(1, 2), (2, 3), (3, 4), (4, 5)], [9, 9, 1, 9, 9], root=1)
-case(16, rand_tree(16, 2), costs(16, 1, 10))
-case(300, rand_tree(300), costs(300, 1, 100))
-case(2000, rand_tree(2000, 4), costs(2000, 1, 1000))
-case(3000, spider(3000, 600), hub_costs(3000, [1], 1, 50, 100, 2000))
-case(5000, caterpillar(5000), costs(5000, 1, 20))
+add(0, [(V, V)])
+add(0, [(140, 5), (140, 7)])                                   # equal tempos, D = 0
+add(V - 1, [(1, V), (V, V), (1, V)])                           # exactly D apart, total over 2^31
+add(0, [(V, 3), (1, 5), (V, 4)])
+add(5, grid(300, 60, 5, 20, 1, 100))
+add(0, uniform(2000, 90, 110, 1, 1000))
+add(37, grid(3000, 1000, 37, 40, 1, 10 ** 6))
+add(ri(10 ** 6, 10 ** 7), uniform(5000, 1, V, 1, V))
+add(8, walk(10000, 120, 8, 40, 240, 1, 10 ** 5))
+add(1000, two_tracks(12000, 5000, 1000, 1001, 1, 10 ** 4, 999))
 
-# ---- middle-sized hidden tests (no big hub)
-M = 30000
-case(M, caterpillar(M), costs(M, 1, CMAX))
-case(M, rand_tree(M), costs(M, 1, CMAX))
-case(M, rand_tree(M, 2), [ri(1, 3) * 10 ** 8 for _ in range(M)])
-case(M, path(M), [CMAX] * M)
+# ---- medium hidden tests
+add(3, uniform(50000, 60, 200, 1, 10 ** 6))
+add(10 ** 7, walk(50000, V // 2, 10 ** 7, 1, V, 1, V, 0.8, 0.001))
 
-# ---- big hidden tests (spot 1 is random unless stated)
+# ---- big hidden tests
 N = NMAX
-BIG = (10 ** 9 - 10 ** 6, 10 ** 9)
-# big hubs: a vertex of degree 50 000 or more in each
-case(N, star(N), hub_costs(N, [1], 1, CMAX, 1, CMAX))
-case(N, star(N), hub_costs(N, [1], *BIG, CMAX, CMAX))                   # a leaf is cheaper than the centre
-case(N, star(N), costs(N, 1, 1000), root=2)                              # spot 1 is a leaf of the star
-case(N, spider(N, 60000), hub_costs(N, [1], *BIG, *BIG))
-case(N, spider(N, 70000), hub_costs(N, [1], 1, CMAX, CMAX, CMAX))
-case(N, spider(N, 65000), costs(N, 1, 10))
-case(N, spider(N, 80000), costs(N, *BIG), root=ri(2, 80001))           # spot 1 is a leg next to the hub
-case(N, broom(N, 30000), costs(N, *BIG))
-case(N, broom(N, 5), hub_costs(N, [5], 1, 1000, CMAX, CMAX))
-case(N, two_hubs(N, 3), hub_costs(N, [1, 2], *BIG, CMAX, CMAX))
-case(N, two_hubs(N, 1), costs(N, 1, 1000))
-case(N, hub_and_tree(N, 65000), costs(N, *BIG))
-case(N, hub_and_tree(N, 70000), costs(N, 1, 1000))
-case(N, hub_and_tree(N, 60000), costs(N, 1, 100), root=1)
-# no big hub
-case(N, rand_tree(N), costs(N, *BIG))
-case(N, path(N), costs(N, *BIG))
-# spot 1 is a leaf whose neighbour is expensive (the cheapest choice covers spot 1 from two paths away)
-e = rand_tree(N - 2, 4)
-e = [(u + 2, v + 2) for u, v in e] + [(1, 2), (2, 3)]
-c = costs(N, *BIG)
-c[0], c[1], c[2] = CMAX, CMAX, 1
-case(N, e, c, root=1)
+add(10 ** 6, walk(N, V // 2, 10 ** 6, 1, V, 1, V, 0.8, 0.0005))          # long chains of exact-D steps
+add(10 ** 7, uniform(N, 1, V, 1, V))
+add(V, [(1 if rnd() < 0.5 else V, ri(V // 2, V)) for _ in range(N)])    # everyone fits: total near 2 * 10^14
+add(V - 1, [(1 if rnd() < 0.5 else V, ri(1, 10 ** 6)) for _ in range(N)])     # only exact-D jumps between 1 and 10^9
+add(4, uniform(N, 60, 200, 1, 10 ** 6))                                   # real tempos in beats per minute
+add(7, grid(N, 50, 7, 30, 1, 10 ** 6))
+add(0, uniform(N, 100, 400, 1, 10 ** 6))                                  # D = 0: only equal tempos chain
+add(3, sweep(N, 1, 2 * 10 ** 5, 1, 10 ** 4, 20))                             # tempos rise through the show
+add(3, sweep(N, 1, 2 * 10 ** 5, 1, 10 ** 4, 20, down=True))
+add(100, two_tracks(N, 1000, 100, 101, 1, 10 ** 5, 99))
+add(500, traps(N, 500, 1, 10 ** 5))
+add(25, walk(N, 500, 25, 1, 999, 1, 10 ** 5, 0.6, 0.002))
+add(V // 2, uniform(N, 1, V, 1, 100))
+add(ri(1, 3) * 10 ** 5, grid(N, ri(1, 99), 10 ** 5, 9999, 1, 10 ** 4))
 
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):

@@ -1,5 +1,35 @@
 POSN Practice Judge - changes
 
+7.8.0  Track A เรียงข้อใหม่จากง่ายไปยากทุกชุด · โจทย์ใหม่ 5 ข้อ · โจทย์ 2 ข้อมีขอบเขตเล็กลง · ถ้อยคำชัดขึ้นหลายข้อ · คำสั่ง make update
+     - ทุกชุดของ Track A (Mock_A01 ถึง Mock_A14) เรียงข้อใหม่ให้ยากขึ้นตามลำดับข้อ โจทย์ยังอยู่ในชุดเดิม
+       แต่หมายเลขข้อเปลี่ยน ไฟล์โค้ดอยู่ที่เดิม (ตามหมายเลขข้อ) ถ้าเคยเขียนโค้ดในชุด Track A ไว้แล้ว
+       ให้ตรวจว่าโค้ดอยู่ในข้อที่ถูกต้อง
+       Every Track A set (Mock_A01 to Mock_A14) is reordered so that problems get harder by number. Problems stay
+       in their sets but their numbers change; code files stay where they are (by number), so if you already
+       wrote Track A code, check that it sits in the right problem.
+     - โจทย์ใหม่ 5 ข้อ แทนโจทย์เดิม 5 ข้อ:
+         A04/3 แถวหน้าสูงไล่เลี่ยกัน, A08/4 ยอดวิวไต่สามขั้น, A08/6 ปูไม้หลังฝน,
+         A11/4 ชุมนุมรับซ่อมทุกอย่าง, A13/6 เซ็ตลิสต์คืนปัจฉิม
+       5 new problems replace 5 old ones (listed above: Even Dance Line, Rising Trios, Planks After the Rain,
+       The Fix-Anything Club, Farewell Night Setlist).
+     - โจทย์ 2 ข้อมีขอบเขตเล็กลง ทำได้โดยไม่ต้องใช้สูตรพิเศษ (ชุดทดสอบเปลี่ยนตาม):
+         A02/5 สร้อยลูกปัดขาวดำ, A14/4 หญ้าที่โดนสปริงเกอร์อย่างน้อย T ตัว (ชื่อใหม่)
+       2 problems have smaller limits, so a direct method passes (tests changed): A02/5 Black and White Beads,
+       A14/4 Watered by at Least T Sprinklers (new title).
+     - ถ้อยคำหรือเนื้อเรื่องชัดขึ้นใน 15 ข้อ (หมายเลขข้อใหม่): A01/1, A01/6, A03/3, A06/3, A06/5, A08/5, A09/2,
+       A09/6, A11/6, A12/1, A12/2, A12/3 (ชื่อใหม่ คิวร้านพิมพ์ก่อนปัจฉิม), A13/4, A14/1, A14/5
+       ตัวโจทย์ ขอบเขต ตัวอย่าง และชุดทดสอบของ 15 ข้อนี้ไม่เปลี่ยน
+       Clearer wording or stories in 15 problems (new numbers, listed above; A12/3 has a new title, The Print
+       Shop Rush). Their problems, limits, samples and tests are unchanged.
+     - ใหม่: ในโฟลเดอร์ชุด (เช่น Mock_A01) พิมพ์ make update (Windows: judge update) เพื่อตรวจหาและติดตั้ง
+       เวอร์ชันใหม่ทันที แทนคำสั่งยาว python3 ../Judge/judge.py --update (ยังใช้ได้เหมือนเดิม)
+       คำสั่งนี้ใช้ได้หลังจากสั่งตรวจโจทย์ตามปกติหนึ่งครั้ง (เช่น make หรือ make 5) ซึ่งจะติดตั้งเวอร์ชันนี้
+       พร้อม Makefile และ judge.bat ใหม่
+       New: make update (Windows: judge update) inside any set folder (e.g. Mock_A01) checks for a new version
+       now, instead of the long python3 ../Judge/judge.py --update (which still works). It works once one
+       normal judge run (make, make 5, ...) has installed this update, which brings the new Makefile and
+       judge.bat.
+
 7.7.0  Track B มีเนื้อเรื่องใหม่ 25 ข้อ (ไม่มีฉากโรงเรียนแล้ว) · โจทย์ 6 ข้อมีชื่อใหม่ · เรื่องต่อเข้าโจทย์ชัดขึ้นใน 3 ข้อของ Track A
      - Track B เป็นโจทย์ชุดยากที่แยกจากเรื่องของ Track A จึงไม่ใช้ฉากโรงเรียน ห้องเรียน ครู นักเรียน ชมรม การสอบ
        หรืองานโรงเรียน ไม่ใช้ตัวละครของ Track A และไม่ใช้เรื่องในโลกเกม หุ่นยนต์ หรือทัศนศึกษา

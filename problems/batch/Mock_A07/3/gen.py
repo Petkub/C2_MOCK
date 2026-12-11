@@ -1,99 +1,73 @@
-# Writes tests/NN.in for this problem. Samples first (01..05), then hidden tests.
-# Each student is a subset of {M, P, C} (bit 1 = M, 2 = P, 4 = C), written as its letters in a random order or `-`.
-# Many tests have at least 3 students with no subject (the - C(none, 3) term of the count); big tests have
-# N = 200000 (answers up to ~1.3 * 10^15).
-import os, random
-
-random.seed(6022027)
-rnd = random.random
-MAXN = 200000
-LET = "MPC"
-tests = []
-
-
-def ri(a, b):
-    return a + int(rnd() * (b - a + 1))
-
-
-def word(mask):
-    s = [LET[b] for b in range(3) if mask >> b & 1]
-    for i in range(len(s) - 1, 0, -1):          # random letter order
-        j = ri(0, i)
-        s[i], s[j] = s[j], s[i]
-    return "".join(s) if s else "-"
-
-
-def add_words(ws):
-    n = len(ws)
-    assert 1 <= n <= MAXN
-    for w in ws:
-        assert w == "-" or (1 <= len(w) <= 3 and len(set(w)) == len(w) and set(w) <= set(LET))
-    tests.append(f"{n}\n" + " ".join(ws) + "\n")
-
-
-def add_masks(masks):
-    add_words([word(m) for m in masks])
-
-
-def weighted(n, w):
-    """n masks, mask m with weight w[m]"""
-    tot = sum(w)
-    acc, out = [], 0
-    for x in w:
-        out += x
-        acc.append(out / tot)
-    res = []
-    for _ in range(n):
-        r = rnd()
-        m = 0
-        while m < 7 and r >= acc[m]:
-            m += 1
-        res.append(m)
-    return res
-
-
-# samples
-add_words(["M", "P", "C", "MP", "M"])
-add_words(["MC", "P", "PC", "C"])
-add_words(["MPC", "-", "M", "P", "C", "MC"])
-add_words(["PM", "C", "-", "CP", "M", "M", "P"])
-add_words(["M", "MP", "P", "PC", "C", "CM", "-", "M"])
-# hidden: small (brute checks these)
-add_words(["MPC"])
-add_words(["MPC", "MPC"])
-add_words(["MPC", "-", "-"])
-add_words(["M", "P", "-", "C", "-", "-", "-"])
-add_masks([ri(0, 7) for _ in range(60)])
-add_masks(weighted(300, [5, 3, 3, 1, 3, 1, 1, 0]))      # nobody good at everything, many with nothing
-add_masks(weighted(400, [0, 4, 4, 1, 4, 1, 1, 0]))      # nobody with nothing
-add_masks(weighted(500, [10, 1, 1, 1, 1, 1, 1, 1]))
-add_masks(weighted(450, [1, 3, 3, 3, 0, 0, 0, 0]))      # nobody good at C: 0
-add_masks(weighted(500, [2, 0, 0, 3, 0, 3, 3, 0]))      # pairs of subjects only
-# hidden: big (N = 200000)
-N = MAXN
-add_masks([7] * N)                                       # every team
-add_masks([0] * N)                                       # no team
-add_masks([0] * (N - 3) + [1, 2, 4])                     # exactly one team
-add_masks([ri(0, 7) for _ in range(N)])
-add_masks([ri(0, 7) for _ in range(N)])
-add_masks(weighted(N, [6, 3, 3, 1, 3, 1, 1, 0]))
-add_masks(weighted(N, [1, 1, 1, 1, 1, 1, 1, 1000]))      # almost everyone good at everything
-add_masks(weighted(N, [1000, 1, 1, 1, 1, 1, 1, 1]))      # almost everyone good at nothing
-add_masks(weighted(N, [3, 1, 1, 0, 1, 0, 0, 0]))         # single subjects and nothing
-add_masks(weighted(N, [0, 1, 1, 0, 1, 0, 0, 0]))
-add_masks(weighted(N, [1, 0, 0, 5, 0, 5, 5, 0]))
-add_masks(weighted(N, [4, 2, 2, 2, 2, 2, 2, 0]))
-add_masks(weighted(N, [5, 1, 9, 1, 2, 1, 1, 0]))
-add_masks(weighted(N, [1, 3, 3, 3, 0, 0, 0, 0]))         # nobody good at C: 0
-add_masks(weighted(N, [2, 7, 0, 0, 1, 0, 0, 0]))         # few good at C
-add_masks([0] * (N // 2) + [7] * (N // 2))
-add_masks([ri(1, 7) for _ in range(N)])
-add_masks(weighted(N, [9, 0, 0, 0, 0, 0, 0, 1]))
-add_masks(weighted(N, [20, 1, 1, 0, 1, 0, 0, 0]))
-
-for t in tests:
-    assert t.endswith("\n") and "  " not in t and " \n" not in t
+import random, os
+random.seed(2601)
 os.makedirs("tests", exist_ok=True)
-for i, t in enumerate(tests, 1):
+cases = []
+# ---- samples (01-05) ----
+cases.append((1, 0, 10, [(2, 1), (7, 2), (12, 1)]))
+cases.append((2, 0, 10, [(2, 1), (7, 2), (12, 1)]))
+cases.append((2, 3, 5, [(4, 3), (0, 1), (10, 2), (4, 1)]))
+cases.append((3, 5, 5, [(5, 7), (5, 1), (5, 100), (6, 1)]))
+cases.append((2, -3, 8, [(0, 2), (5, 1), (-6, 3), (9, 4)]))
+# ---- small random (brute-checkable) ----
+for _ in range(6):
+    n = random.randint(1, 8)
+    k = random.randint(1, n)
+    A = random.randint(-30, 30); B = A + random.randint(0, 30)
+    cases.append((k, A, B, [(random.randint(-40, 40), random.randint(1, 5)) for _ in range(n)]))
+# ---- large ----
+def big(n, k, A, B, xr, sr):
+    return (k, A, B, [(random.randint(*xr), random.randint(*sr)) for _ in range(n)])
+N = 100000
+cases.append(big(N, 1, -10**9, 10**9, (-10**9, 10**9), (1, 1000)))
+cases.append(big(N, N, -10**9, 10**9, (-10**9, 10**9), (1, 10**9)))
+cases.append(big(N, 50000, -10**9, 10**9, (-10**9, 10**9), (1, 1000)))
+cases.append(big(50000, 777, 0, 10**6, (0, 10**6), (1, 3)))
+cases.append(big(N, 30000, -5 * 10**8, 5 * 10**8, (-10**9, 10**9), (1, 1)))
+cases.append(big(50000, 1000, 123456, 123456, (-10**9, 10**9), (1, 1000)))     # A = B
+# towers all outside [A, B]
+cases.append((5000, -1000, 1000, [(random.choice([-1, 1]) * random.randint(10**8, 10**9), random.randint(1, 100)) for _ in range(N)]))
+# overflow trap: huge s, answer near 2e9
+t = [(10**9, 1)] + [(random.randint(-10**9, 10**9), 10**9) for _ in range(N - 1)]
+cases.append((N, -10**9, 10**9, t))
+# dense equal positions far from a single point [A, B] = [10^9, 10^9]: answer = k-th smallest ceil(2e9 / s)
+cases.append((N // 2, 10**9, 10**9, [(-10**9, random.randint(1, 10**5)) for _ in range(N)]))
+# evenly spaced over the whole road, small s: answer depends on the gaps (about 10^4)
+cases.append((3, -10**9, 10**9, [(-10**9 + i * 20000, 1 + (i % 3)) for i in range(N)]))
+# intervals touch exactly (r + 1 = l') at the answer P = 9999
+cases.append((1, -10**9, -10**9 + 19999 * (N - 1), [(-10**9 + 19999 * i, 1) for i in range(N)]))
+cases.append((2, 0, 11 * 300, [(11 * i, 1) for i in range(301)] + [(11 * i + 5, 1) for i in range(301)]))
+# binding gap at the left end A: every tower is far to the right of A
+cases.append(big(N, 3, -10**9, 10**9, (0, 10**9), (1, 1000)))
+cases.append(big(N, 20, -10**9, -10**9 + 10**6, (-10**9 + 10**6, 10**9), (1, 10)))
+# more large random
+cases.append(big(50000, 49999, 0, 10**9, (0, 10**9), (1, 10**9)))
+# the old sample 5 (answer 2000000000), moved here when the sample was replaced (2026-11-02)
+cases.append((2, -10**9, 10**9, [(10**9, 1), (-10**9, 10**9)]))
+# dense equal positions, answer 0 (small)
+cases.append((1000, 42, 42, [(42, random.randint(1, 10**9)) for _ in range(1000)]))
+# ---- large answers in (10^9, 2 * 10^9] (an upper bound of 10^9 is wrong) ----
+# every tower near the right end, s = 1: the point A = -10^9 is binding
+cases.append(big(N, random.randint(1, N), -10**9, 10**9, (9 * 10**8, 10**9), (1, 1)))
+# mirror: every tower near the left end, s = 1 (the far point B is binding)
+cases.append(big(N, N // 3, -10**9, 10**9, (-10**9, -10**9 + 10**7), (1, 1)))
+# two clusters at both ends, k above one cluster: each end needs the far cluster (answer near 2e9)
+t = [(random.randint(-10**9, -10**9 + 1000), 1) for _ in range(N // 2)] + \
+    [(random.randint(10**9 - 1000, 10**9), 1) for _ in range(N // 2)]
+random.shuffle(t)
+cases.append((N // 2 + 7, -10**9, 10**9, t))
+# answer exactly 10^9 + 1: [A, B] = [-1, -1], every tower at 10^9 with s = 1
+cases.append((N, -1, -1, [(10**9, 1)] * N))
+# random positions, s = 1, k = N: every tower covers the whole road (answer about 2e9)
+cases.append(big(N, N, -10**9, 10**9, (-10**9, 10**9), (1, 1)))
+# answer exactly 2 * 10^9: all towers at 10^9, s = 1 except a few useless far-right ones with big s
+t = [(10**9, 1)] * (N - 10) + [(10**9, random.randint(1, 10**9)) for _ in range(10)]
+cases.append((N - 5, -10**9, 10**9, t))
+# towers in the right quarter, s = 1, k = N / 2: answer above 10^9
+cases.append(big(N, N // 2, -10**9, 10**9, (5 * 10**8, 10**9), (1, 1)))
+for i, (k, A, B, t) in enumerate(cases, 1):
+    n = len(t)
+    assert 1 <= k <= n <= 100000 and -10**9 <= A <= B <= 10**9
+    assert all(-10**9 <= x <= 10**9 and 1 <= s <= 10**9 for x, s in t)
     with open(f"tests/{i:02d}.in", "w") as f:
-        f.write(t)
+        f.write(f"{n} {k} {A} {B}\n" + "".join(f"{x} {s}\n" for x, s in t))
+print(len(cases), "tests")

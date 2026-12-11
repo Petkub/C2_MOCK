@@ -1,15 +1,9 @@
-# Writes tests/NN.in for this problem. Samples first (01..04), then hidden tests (05 is an ordinary one).
-# A test is N, M, S and the bridges in the order they are cut (bridge j on day j).
-# Big tests have M = 200 000 (about 2.5 MB each).
-# Traps in the hidden tests: bridges inside one group (cycles and parallel bridges: a group that is joined with
-# itself counts its villages twice); many merges of groups that are already big; S = 2 and S = N; groups of about S
-# villages; a long chain that makes a DSU without path compression and without union by size walk the whole chain
-# on every bridge (both orientations of the bridges).
+# Writes tests/NN.in for this problem. Samples first (01..04, 05 is a hidden ordinary test), then hidden tests.
 import os, random
 
-random.seed(4913)
+random.seed(17303)
 rnd = random.random
-MAXN, MAXM = 200000, 200000
+NMAX, MMAX, QMAX, DMAX = 100000, 150000, 100000, 10 ** 9
 tests = []
 
 
@@ -21,130 +15,151 @@ def shuffle(a):
     for i in range(len(a) - 1, 0, -1):
         j = int(rnd() * (i + 1))
         a[i], a[j] = a[j], a[i]
+    return a
 
 
-def add(n, s, br, mix=True):
-    """br: the bridges; mix: shuffle the order they are cut and flip their ends at random"""
-    m = len(br)
-    assert 2 <= s <= n <= MAXN and 1 <= m <= MAXM
-    br = br[:]
-    if mix:
-        shuffle(br)
-        br = [(b, a) if rnd() < 0.5 else (a, b) for a, b in br]
-    out = [f"{n} {m} {s}\n"]
-    for u, v in br:
-        assert 1 <= u <= n and 1 <= v <= n and u != v
-        out.append(f"{u} {v}\n")
-    tests.append("".join(out))
+def relabel(n, edges, meet):
+    """random names for the spots and random order of the paths"""
+    perm = shuffle(list(range(1, n + 1)))
+    edges = [(perm[u - 1], perm[v - 1]) if rnd() < 0.5 else (perm[v - 1], perm[u - 1]) for u, v in edges]
+    return shuffle(edges), shuffle([perm[p - 1] for p in meet])
 
 
-def perm(n):
-    p = list(range(1, n + 1))
-    shuffle(p)
-    return p
+def add(n, edges, meet, qs):
+    m, k, q = len(edges), len(meet), len(qs)
+    assert 1 <= n <= NMAX and 0 <= m <= MMAX and 1 <= k <= n and 1 <= q <= QMAX
+    assert len(set(meet)) == k and all(1 <= p <= n for p in meet)
+    assert all(1 <= u <= n and 1 <= v <= n and u != v for u, v in edges)
+    assert len({u * (n + 1) + v if u < v else v * (n + 1) + u for u, v in edges}) == m      # no repeated pair
+    assert all(0 <= d <= DMAX for d in qs)
+    s = [f"{n} {m} {k} {q}\n", " ".join(map(str, meet)) + "\n"]
+    s += [f"{u} {v}\n" for u, v in edges]
+    s.append(" ".join(map(str, qs)) + "\n")
+    tests.append("".join(s))
 
 
-def rand_pairs(verts, cnt):
-    L, es = len(verts), []
-    for _ in range(cnt):
-        a = verts[int(rnd() * L)]
-        b = verts[int(rnd() * L)]
-        while b == a:
-            b = verts[int(rnd() * L)]
-        es.append((a, b))
-    return es
+def queries(q, top, big=0.05):
+    """d mostly in [0, top], some up to 10^9"""
+    out = []
+    for _ in range(q):
+        x = rnd()
+        if x < big:
+            out.append(ri(top + 1, DMAX) if rnd() < 0.5 else DMAX)
+        else:
+            out.append(ri(0, top))
+    return out
 
 
-def tree(verts):
-    return [(verts[i], verts[int(rnd() * i)]) for i in range(1, len(verts))]
+def rand_graph(n, m, extra=()):
+    """m distinct random pairs (plus the given ones)"""
+    seen = set()
+    edges = []
+    for u, v in extra:
+        key = u * (n + 1) + v if u < v else v * (n + 1) + u
+        if u != v and key not in seen:
+            seen.add(key)
+            edges.append((u, v))
+    while len(edges) < m:
+        u, v = 1 + int(rnd() * n), 1 + int(rnd() * n)
+        key = u * (n + 1) + v if u < v else v * (n + 1) + u
+        if u == v or key in seen:
+            continue
+        seen.add(key)
+        edges.append((u, v))
+    return edges
 
 
-def random_graph(n, m):
-    return rand_pairs(list(range(1, n + 1)), m)
+def rand_tree(n, spread=None):
+    """parent of v is a random earlier vertex (spread: only among the last `spread` ones -> deep tree)"""
+    edges = []
+    for v in range(2, n + 1):
+        lo = 1 if spread is None else max(1, v - spread)
+        edges.append((ri(lo, v - 1), v))
+    return edges
 
 
-def tree_plus(n, m):
-    vs = perm(n)
-    es = tree(vs)
-    return es + rand_pairs(vs, m - len(es))
+def pick_meet(n, k, pool=None):
+    pool = list(range(1, n + 1)) if pool is None else list(pool)
+    if k * 3 >= len(pool):
+        return shuffle(pool)[:k]
+    s = set()
+    while len(s) < k:
+        s.add(pool[int(rnd() * len(pool))])
+    return sorted(s)
 
 
-def clusters(n, m, lo, hi):
-    """groups of lo..hi villages (each a random tree plus extra bridges inside), no bridge between groups"""
-    vs = perm(n)
-    parts, i = [], 0
-    while i < n:
-        k = min(n - i, ri(lo, hi))
-        parts.append(vs[i:i + k])
-        i += k
-    es = []
-    for p in parts:
-        es += tree(p)
-    big = [p for p in parts if len(p) >= 2]
-    while len(es) < m:
-        es += rand_pairs(big[int(rnd() * len(big))], 1)
-    return es
+def case(n, edges, meet, q, top, big=0.05, keep=False):
+    if not keep:
+        edges, meet = relabel(n, edges, meet)
+    add(n, edges, meet, queries(q, top, big))
 
 
-def doubled(n, m):
-    """every bridge comes with a parallel copy (a random forest of pairs, each pair twice)"""
-    vs = perm(n)
-    es = []
-    for a, b in tree(vs)[:m // 2]:
-        es += [(a, b), (b, a)]
-    return es
+# ---- samples (every spot reaches a meeting point)
+add(6, [(1, 2), (2, 3), (3, 4), (2, 5), (5, 6), (4, 6)], [1, 4], [1, 0, 2])
+add(5, [(1, 2), (2, 3), (3, 4), (4, 5)], [3], [1, 2, 0, 4])
+add(5, [(1, 2), (2, 3), (3, 4), (4, 1), (4, 5)], [5], [1, 0, 3, 2])
+add(4, [(1, 2), (2, 3), (2, 4)], [3, 4], [1, 2, 0])
+# ---- hidden, ordinary
+add(12, [(1, 2), (2, 3), (3, 4), (4, 1), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 11),
+         (11, 12), (12, 6), (3, 9)], [2, 11], [0, 1, 2, 3, 4, 2])
+
+# ---- small hidden tests (checked by brute force): some spots cannot reach any meeting point
+add(1, [], [1], [0, 1, 7, DMAX])
+add(2, [], [2], [0, 1, DMAX])
+add(5, [(1, 2), (2, 3)], [5], [0, 1, 2, 3, 4, 5, 6, DMAX])
+for n, m, k, q in ((10, 8, 2, 20), (30, 25, 3, 40), (60, 50, 1, 60), (200, 150, 5, 200),
+                   (1000, 900, 20, 1000), (2000, 2600, 3, 2000), (2000, 1200, 100, 2000)):
+    case(n, rand_graph(n, m), pick_meet(n, k), q, 12, 0.1)
+case(1500, rand_tree(1500, 3), pick_meet(1500, 2), 1500, 900, 0.1)
+# two parts: the second one has no meeting point
+case(3000, rand_tree(1500, 5) + [(u + 1500, v + 1500) for u, v in rand_tree(1500, 5)], pick_meet(1500, 4),
+     3000, 400, 0.1)
 
 
-def chain(n, m, flip):
-    """cut first: bridges between the first villages of a chain; cut last, in reverse: the chain v1-v2, v2-v3, ..."""
-    vs = perm(n)
-    ch = [(vs[i], vs[i + 1]) for i in range(n - 1)]
-    ch.reverse()
-    early = [(vs[ri(0, 2)], vs[ri(3, 5)]) for _ in range(m - len(ch))]
-    br = early + ch
-    if flip:
-        br = [(b, a) for a, b in br]
-    return br
+# ---- big hidden tests
+def zoo_grid(r, c, keep):
+    """grid of spots, each grid path kept with probability `keep`"""
+    edges = []
+    for i in range(r):
+        for j in range(c):
+            v = i * c + j + 1
+            if j + 1 < c and rnd() < keep:
+                edges.append((v, v + 1))
+            if i + 1 < r and rnd() < keep:
+                edges.append((v, v + c))
+    return edges
 
 
-# samples
-add(7, 3, [(2, 6), (3, 6), (1, 6), (4, 5), (5, 6), (2, 3), (3, 5)], False)
-add(8, 3, [(2, 4), (1, 3), (7, 8), (2, 6), (2, 3), (1, 8), (2, 8), (1, 2), (1, 7)], False)
-add(5, 3, [(1, 5), (1, 4), (3, 5), (1, 4), (1, 3)], False)
-add(6, 2, [(4, 6), (2, 4), (3, 6), (2, 5), (3, 4), (2, 3)], False)
-# hidden: small (brute force rebuilds the groups every day)
-add(9, 3, random_graph(9, 11))
-add(2, 2, [(1, 2)])
-add(5, 5, random_graph(5, 6))
-add(12, 3, doubled(12, 20))
-add(30, 4, random_graph(30, 40))
-add(200, 10, tree_plus(200, 300))
-add(50, 7, random_graph(50, 500))
-add(300, 3, tree(perm(300))[:250])
-add(300, 2, random_graph(300, 400))
-# hidden: medium
-add(3000, 50, random_graph(3000, 5000))
-add(2000, 2000, tree_plus(2000, 4000))
-# hidden: big
-add(MAXN, 2, random_graph(MAXN, MAXM))
-add(MAXN, 3, random_graph(MAXN, MAXM))
-add(MAXN, 10, tree_plus(MAXN, MAXM))
-add(100000, 100, random_graph(100000, MAXM))
-add(100000, 50000, random_graph(100000, MAXM))
-add(MAXN, MAXN, tree_plus(MAXN, MAXM))
-add(MAXN, 1000, tree_plus(MAXN, MAXM))
-vs = perm(MAXN)
-add(MAXN, 5, [(vs[i], vs[i + 1]) for i in range(MAXN - 1)])                 # a path, cut in random order
-add(MAXN, 7, [(vs[i], vs[i + 1]) for i in range(MAXN - 1)], False)          # a path, cut from one end
-add(MAXN, 2, [(vs[0], vs[i]) for i in range(1, MAXN)] + rand_pairs(vs, 1))  # a star
-add(100000, 3, chain(100000, MAXM, False), False)
-add(100000, 3, chain(100000, MAXM, True), False)
-add(100000, 4, doubled(100000, MAXM))
-add(MAXN, 20, clusters(MAXN, MAXM, 15, 25))
-add(100000, 2, random_graph(100000, MAXM))
+N, Q = NMAX, QMAX
+case(N, rand_graph(N, MMAX), pick_meet(N, 20000), Q, 12)                  # random, some isolated spots
+case(N, rand_graph(N, 120000), pick_meet(N, 50000), Q, 6)
+case(N, rand_tree(N), pick_meet(N, 10000), Q, 15)
+case(N, rand_tree(N, 4), pick_meet(N, 5000), Q, 120)                     # deep tree
+case(N, zoo_grid(250, 400, 0.75), pick_meet(N, 10000), Q, 40)
+case(N, zoo_grid(100, 1000, 0.7), pick_meet(N, 8000, range(1, 50001)), Q, 600)   # meeting points in the top half
+# paths of 100 spots: odd paths have meeting points, even paths have none
+edges = [(b * 100 + i + 1, b * 100 + i + 2) for b in range(1000) for i in range(99)]
+meet = [b * 100 + ri(1, 100) for b in range(0, 1000, 2) for _ in range(30)]
+case(N, edges, sorted(set(meet)), Q, 99)
+# one long path, meeting points listed from the far end towards spot 1
+meet = list(range(N, 0, -10))
+add(N, [(i, i + 1) for i in range(1, N)], meet, queries(Q, 6))
+case(N, [(i, i + 1) for i in range(1, N)], [1], Q, N, 0.02)              # one meeting point at the end
+case(N, [(1, v) for v in range(2, N + 1)], list(range(2, N + 1, 2)), Q, 2)   # star, meeting points on leaves
+case(N, rand_graph(N, 75000), pick_meet(N, 30000), Q, 5)                 # many isolated spots
+case(N, rand_graph(N, MMAX), list(range(1, N + 1)), Q, 3)                # every spot is a meeting point
+# dense club of 300 spots + a long tail
+club = [(i, j) for i in range(1, 301) for j in range(i + 1, 301)]
+tail = [(300 + i, 301 + i) for i in range(N - 300)]
+tail[0] = (ri(1, 300), 301)
+case(N, club + tail, list(range(1, 301)) + list(range(320, N + 1, 20)), Q, 25)
+# a big part with meeting points and a big part without
+case(N, rand_graph(60000, 90000) + [(u + 60000, v + 60000) for u, v in rand_graph(40000, 55000)],
+     pick_meet(60000, 15000), Q, 8, 0.2)
+# one big connected part, a few thousand meeting points: a BFS from every meeting point walks the whole part each time
+case(N, rand_graph(N, MMAX), pick_meet(N, 5000), Q, 10)
+case(N, zoo_grid(200, 500, 0.72), pick_meet(N, 4000), Q, 60)
 
-for t in tests:
-    assert t.endswith("\n") and "  " not in t and " \n" not in t
 os.makedirs("tests", exist_ok=True)
 for i, t in enumerate(tests, 1):
     with open(f"tests/{i:02d}.in", "w") as f:
