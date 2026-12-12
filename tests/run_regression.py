@@ -785,6 +785,39 @@ def test_data():
     check(p.returncode == 0, "problem manifests match the test files", p.stdout.decode("utf-8", "replace"))
 
 
+def test_bot_index():
+    """bot_index.json (the teacher's bot imports it after a release): current, never shipped to students, built the
+    same way twice, and only what the package already shows (no ~CF, no source-repo data)."""
+    print("Bot index")
+    p = subprocess.run([sys.executable, os.path.join(REPO, "tools", "bot_index.py"), "--check"],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    check(p.returncode == 0, "bot_index.json is up to date", p.stdout.decode("utf-8", "replace"))
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import bot_index
+    first, second = bot_index.text(), bot_index.text()
+    check(first == second, "bot_index.json is deterministic (two builds, the same bytes)")
+    d = json.loads(first)
+    with open(os.path.join(REPO, "VERSION"), encoding="utf-8") as f:
+        ver = f.read().strip()
+    keys = {"pid", "label", "title_en", "title_th", "set_key", "set_kind", "slot", "tier", "pdf"}
+    check(d["format"] == 1 and d["version"] == ver and d["problems"] and all(set(x) == keys for x in d["problems"])
+          and all(set(s) == {"set_key", "kind", "title", "pids"} for s in d["sets"]),
+          "bot_index.json: version = VERSION, the agreed fields only (no ~CF)")
+    pids = [x["pid"] for x in d["problems"]]
+    check(pids == sorted(pids) and sorted(pids) == sorted(n for s in d["sets"] for n in s["pids"]),
+          "bot_index.json: every problem once, sorted, and each in its set")
+    check(all(x["pdf"] and os.path.isfile(os.path.join(REPO, "student", *x["pdf"].split("/"))) for x in d["problems"]),
+          "bot_index.json: every pdf is the problem's PDF under student/")
+    with open(os.path.join(REPO, "manifest.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    shipped = set(m["files"]) | {v[1] for v in m["managed"].values()} | {v[1] for v in m["create_only"].values()} \
+        | set(m["managed"]) | set(m["create_only"])
+    check(not any("bot_index" in x for x in shipped), "bot_index.json is not in manifest.json (students never get it)")
+    other = bot_index.dumps(d["package"], d["problems"], d["sets"], ver + ".1")
+    check(other.splitlines()[1:] == first.splitlines()[1:] and json.loads(other)["catalog"] == d["catalog"],
+          "a version bump without problem changes changes only the version")
+
+
 def test_manifest():
     print("Manifest")
     p = subprocess.run([sys.executable, os.path.join(REPO, "tools", "build_manifest.py"), "--check"],
@@ -1192,6 +1225,7 @@ def main():
             test_future_update()
             test_data()
             test_manifest()
+            test_bot_index()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print()

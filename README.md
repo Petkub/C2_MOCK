@@ -24,7 +24,10 @@ student/               the rest of the student package: README.txt, Progress.md,
 samples/               known-verdict programs used by the tests (expected.json says which verdict each must get)
 tests/run_regression.py          the test suite: run before every push
 tools/layout.py                  the names of the student package (folders, code files, PDFs): the one place
-tools/build_manifest.py          writes manifest.json (hashes of everything students get) and bundles/ (zips for fast updates)
+tools/build_manifest.py          writes manifest.json (hashes of everything students get) and bundles/ (zips for fast updates),
+                                 then bot_index.json
+tools/bot_index.py               writes bot_index.json: the problem list the teacher's Discord bot imports by itself after a
+                                 release (labels, titles, sets, tiers, PDF names); students never get it (not in the manifest)
 tools/update_problem_manifest.py refreshes a problem's own manifest.json after adding/changing tests
 tools/build_dist.py              builds dist/C2_Mock_Test.zip for new students
 VERSION                          the version students see ("Judge v1.3")
@@ -73,7 +76,7 @@ cd ~/stupidGrader/C2_MOCK            # or wherever your clone is
 python3 tests/run_regression.py       # 1. tests pass
 cat VERSION                           # 2. bump the version: one higher than this
 echo 1.4 > VERSION
-python3 tools/build_manifest.py       # 3. rebuild manifest.json (ALWAYS after the change, never before)
+python3 tools/build_manifest.py       # 3. rebuild manifest.json and bot_index.json (ALWAYS after the change, never before)
 git add -A
 git commit -m "Mock_2/3: add test 29"  # 4. commit ...
 git push                              #    ... and push
