@@ -303,6 +303,11 @@ python3 ../Judge/judge.py --progress     # the tracker (--progress A3: one set)
 
 - Before changing `judge.py`, run the regression tests; after changing it, run them again.
 - Add a sample program + expected verdict for every new behaviour or bug fix.
+- An accepted sample must stay far under the time limit on every system (`test_sample_margin`: at most 0.25 s CPU on
+  its slowest test): macOS's libc++ `cin` / `cout` is about 25x slower than Linux on big I/O, and a 0.5 s sample made
+  the macOS CI lose a test now and then (2026-12-13). A CI flake: `REGRESSION_ONLY=<section>` runs one section; the
+  `macos-flake` workflow (push to that branch, or run it by hand) repeats the regression with every judged run traced
+  (`tests/trace_patch.py`, `tests/stress_topic.py`, `tests/trace_summary.py`); a stopped run says where and why.
 - Keep functions small and readable, in the same style as `judge.py`. No new dependencies.
 - If a change cannot be verified on Windows locally, say so and rely on the CI matrix.
 - Ask before: changing the manifest format, the exit-code protocol, or the safety rules of the updater.
