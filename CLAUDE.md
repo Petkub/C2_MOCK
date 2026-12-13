@@ -31,8 +31,10 @@ and it updates itself from this GitHub repo so bugs can be fixed without re-send
    incoming file goes to `Mock_<set>/old/<name>_moved.cpp` and the judge prints it); empty starters stay; nothing
    deleted; every move printed once (`show_moves` in `judge.py`), the second run is quiet.
 4. **Never delete files the updater does not own.** No "wipe and reinstall" step, ever.
-5. **Fail safe.** If the network is down, slow (>2 s), or a hash does not match, keep the current
-   version and continue silently. A broken update must never stop a student from judging.
+5. **Fail safe.** If the network is down or too slow, a file is locked or a hash does not match, keep the current
+   version (what is already verified stays for the next try), say why in one line, and judge as usual. A broken
+   update must never stop a student from judging. (Before 2026-12-13: 2 s per network operation and silent, which
+   kept C2_PRACTICE students on 4.5.1 from ever getting 4.6.1; see "Slow networks" below.)
 6. **Do not change the existing look.** New commands reuse `Style`, `box`, `rule`, `bar`, `compile_source`
    and the scoring functions from `judge.py` so everything feels the same (verdict table, score bar).
 7. **Output is English, ASCII-safe.** Keep the `--ascii` and `--no-color` fallbacks working.
@@ -181,11 +183,16 @@ Propose the design and wait for approval before writing it.
 - `judge.py` is the entry point students already have (Makefile, judge.bat, VS Code tasks), so there is no
   separate launcher: `judge.py` imports `updater.py`, calls `updater.check()` at start-up (at most once every 10 minutes,
   stamp file `Judge/.update_check`), and after an update re-runs itself with the same arguments.
-- `check()`: fetch `manifest.json` (2 s timeout) -> compare hashes (files whose hash equals the installed
-  `Judge/manifest.json` entry are trusted without re-reading; `--update` re-hashes everything) -> download the
-  changed files into `Judge/.update_tmp/` -> verify every SHA-256, `compile()` every `.py`, run the new
-  `judge.py --help` -> only then `os.replace` them in (data first, `judge.py` last), old files to `Judge/.backup/`
-  -> write the new `Judge/manifest.json`. Any failure: remove the temp folder, keep the current version, silent.
+- `check()`: probe `VERSION` (a few bytes, `PROBE_TIMEOUT` 3 s, one try: offline ends here at once; an automatic
+  check of an up-to-date package ends here too, without the 2.8 MB manifest) -> fetch `manifest.json` (`TIMEOUT`
+  15 s per network operation, `TRIES` 3, also for bundles and files) -> compare hashes (files whose hash equals the
+  installed `Judge/manifest.json` entry are trusted without re-reading, also with `--update`; only `--repair` and
+  `python3 updater.py` re-read every file; existence comes from one directory walk, `listing`) -> download the
+  changed files into `Judge/.update_tmp/` (each saved as soon as it is verified) -> verify every SHA-256, `compile()`
+  every `.py`, run the new `judge.py --help` -> only then `os.replace` them in (data first, `judge.py` last), old files
+  to `Judge/.backup/` -> write the new `Judge/manifest.json` -> write the stamp. Any failure: keep the current version
+  and the verified downloads in `Judge/.update_tmp/` (the next try goes on; removed after 7 days), no stamp, and
+  `Result.message` says why in one line (`explain`), which the judge prints (also for Ctrl+Shift+B).
 - Paths: only `Judge/`-relative, no absolute, no `..`, no `\`, no leading `.`, never `manifest.json` /
   `progress.json`. Outside `Judge/` only two kinds, each matched by a strict regex in `updater.py`:
   *managed* files students do not edit (`Mock_<S>/Mock_<S>.pdf`, `Mock_<S>/<n>/<n>_<Title>.pdf`, `Makefile` and
@@ -206,7 +213,26 @@ Propose the design and wait for approval before writing it.
   (`installed_view`). So every release must bump `VERSION`. Regression: `test_versions` (newer / same / older), and
   `test_future_update` serves `next_version(VERSION)`.
 - Only an installed package updates (`Judge/judge.py` and `Judge/manifest.json` exist); `core/` in the repo never.
-- `--update` forces a check and prints the result; `--no-update` skips it; the header box shows `Judge vX.Y`
+- Slow networks (field bug 2026-12-13, students on 4.5.1 / 7.x never updated; regression `test_update_resilience`):
+  `--update` printed nothing while it re-hashed all ~23,000 files (about 50 s at 2 ms a file, minutes on Windows with
+  Defender or WSL's /mnt/c); 2 s per network operation failed on slow links (5 of 6 tries at 2 Mbit/s with a
+  router queue) and always when the manifest's first byte took > 2 s; the stamp was written before the check, so a
+  Ctrl+C blocked the next 10 minutes; failures were silent. Now: progress lines through `progress(text, done)`
+  ("Comparing files ... n/N", "Downloading Judge vX ... MB (n/N)", one line rewritten in a terminal); a package file
+  another program holds open (Windows: a PDF in a viewer) is skipped (`Locked`): the rest is installed, the update
+  fails naming it and the next run finishes it; `move` retries a moment for virus scanners; downloads stop at once
+  on Ctrl+C or a failure (`STOP`, `each_done`). `check()` keeps working with an older judge.py (no `progress`).
+- Students on an old version (status 2026-12-13, branch `updater-resilience`, not released): every installed updater
+  since 7.6.0 is the old one, and only it can fetch the fixed one. On a normal network one normal judge run does it
+  (tested: every release to this build, `tests/release_updates.py`; from live GitHub a 4.5.1 copy reached 4.6.1 in 9 s). It fails on
+  a slow link, a manifest slower than 2 s to start, or (Windows) a PDF open in a viewer, and then says nothing.
+  Release notes for the fixed version must tell students: close the PDFs, run the judge once and wait (up to a few
+  minutes, no Ctrl+C); if the header box still shows the old version, wait 10 minutes (or delete Judge/.update_check)
+  and run it again on a better network; last resort, from the package folder:
+  `python3 -c "import urllib.request as u; open('Judge/updater.py','wb').write(u.urlopen('https://raw.githubusercontent.com/Petkub/C2_MOCK/main/core/updater.py', timeout=60).read())"`
+  then `python3 Judge/judge.py --update` (Windows: `python` instead of `python3`): the old judge.py works with the
+  new updater.py (`test_update_resilience` f).
+- `--update` forces a check and prints the result; `--repair` also re-reads every installed file; `--no-update` skips it; the header box shows `Judge vX.Y`
   (from `Judge/manifest.json`). Recovery when `judge.py` itself is broken: `python3 ../Judge/updater.py`.
 - Manifest format (version in `tools/build_manifest.py`): `version`, `sources` (Judge/ prefix -> repo folder),
   `files` (Judge/ path -> sha256), `managed` and `create_only` (package path -> [sha256, repo path]), `bundles`,
@@ -237,6 +263,10 @@ Propose the design and wait for approval before writing it.
 2. If the release moves, replaces or re-titles problems: first save the released `problems.json` (exact bytes, e.g.
    `git show v7.2:problems/batch/problems.json`) as `tools/moves/problems_<released version>.json`, and put re-titled
    problems in `RENAMED` in `tools/build_manifest.py`.
+   Every released version needs its file, also one that changed nothing: 7.8.0 shipped without
+   `problems_7.7.0.json`, so students who updated from 7.7.0 got no moves (45 reordered and 5 replaced problems kept
+   the code in the old slot; their `.moves_done` already lists 7.7.0, so this cannot be redone safely). Added
+   2026-12-13 for students still on 7.7.0; `tests/release_updates.py` now fails when a release's moves are missing.
 3. Bump `VERSION`, run `python3 tools/build_manifest.py` (it also rewrites `bot_index.json` with the new version),
    commit them with the change, push. The teacher's bot (C2_BOT) reads `bot_index.json` from GitHub after the first
    judge event of the new version and updates its problem list by itself; statement pictures: `npm run after-release`

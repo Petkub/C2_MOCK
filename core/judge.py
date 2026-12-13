@@ -29,6 +29,7 @@ Options
   --ascii          plain ASCII drawing (for old consoles)
   --no-color       disable colors
   --update         check for a new judge version now (otherwise checked at most once every 10 minutes)
+  --repair         like --update, and re-check every installed file (slow: reads them all)
   --no-update      do not check for a new version this time
 
 Reports to your teacher (Judge/report.py; asked once per computer, the first time you judge)
@@ -1795,17 +1796,56 @@ def on_stop_signal(signum, frame):
     raise KeyboardInterrupt
 
 
-KNOWN_FLAGS = {"--stop", "--ascii", "--no-color", "--color", "--list", "--help", "--progress", "--update", "--no-update",
-               "--logout", "--pull", "--backup"}
+KNOWN_FLAGS = {"--stop", "--ascii", "--no-color", "--color", "--list", "--help", "--progress", "--update", "--repair",
+               "--no-update", "--logout", "--pull", "--backup"}
 
 
-def cmd_update(st):
-    """--update: check the repo now and say what happened."""
+class UpdateProgress:
+    """Prints the updater's progress ("Comparing files ... n/N", "Downloading ... MB (n/N)"): one line rewritten in
+    place in a terminal, only the last value otherwise."""
+    def __init__(self, st):
+        self.st, self.open = st, False
+
+    def __call__(self, text, done):
+        if self.st.tty:
+            print("\r  " + self.st.dim(text) + "   ", end="\n" if done else "", flush=True)
+            self.open = not done
+        elif done:
+            print("  " + self.st.dim(text), flush=True)
+
+    def close(self):
+        if self.open:
+            print(flush=True)
+            self.open = False
+
+
+def update_hint():
+    """How to try again (the student may be in a topic folder, a Mixed set or anywhere)."""
+    return "run `make update` later (Windows: `judge update`)"
+
+
+def call_updater(st, **kw):
+    """updater.check with progress lines (updater.py of any version: an older one has no progress or repair)."""
+    show = UpdateProgress(st)
+    notify = lambda text: (show.close(), print("  " + st.dim(text), flush=True))
+    try:
+        try:
+            return updater.check(ROOT, notify=notify, progress=show, **kw)
+        except TypeError:                   # an updater.py from before the progress lines
+            kw.pop("repair", None)
+            return updater.check(ROOT, notify=notify, **kw)
+    finally:
+        show.close()
+
+
+def cmd_update(st, repair=False):
+    """--update / --repair: check the repo now and say what happened."""
     if updater is None:
         print(st.red("updater.py is missing next to judge.py; download the package again."))
         return 1
-    print("  " + st.dim("Checking for updates ..."), flush=True)
-    r = updater.check(ROOT, force=True, notify=lambda text: print("  " + st.dim(text), flush=True))
+    print("  " + st.dim("Checking for a new version" + (" and every installed file" if repair else "") + " ..."),
+          flush=True)
+    r = call_updater(st, force=True, repair=repair)
     if r.status == "updated":
         print("  " + st.green(st.bold(f"Judge {r.message}")))
         for name in r.files[:15]:
@@ -1817,6 +1857,7 @@ def cmd_update(st):
         print("  " + st.green(r.message))
         return 0
     print("  " + st.yellow(f"No update: {r.message}"))
+    print("  " + st.dim("Try again later or on another network; your code is not affected."))
     return 1
 
 
@@ -1826,12 +1867,15 @@ def self_update(st, argv):
     if updater is None or "--no-update" in argv or os.environ.get("JUDGE_NO_UPDATE"):
         return None
     try:
-        r = updater.check(ROOT, notify=lambda text: print("  " + st.dim(text), flush=True))
+        r = call_updater(st)
     except Exception:
         return None
+    if r.status == "failed":                # one line, then judge with what is installed
+        print("  " + st.yellow(f"Update check: {r.message}.") + " "
+              + st.dim(f"Judging with v{r.version}; {update_hint()}."), flush=True)
     if r.status != "updated":
         return None
-    print("  " + st.dim(f"Judge {r.message}; restarting ..."))
+    print("  " + st.dim(f"Judge {r.message}; restarting ..."), flush=True)
     env = dict(os.environ, JUDGE_NO_UPDATE="1")
     try:
         return subprocess.call([sys.executable, os.path.abspath(__file__)] + argv, env=env)
@@ -1909,8 +1953,8 @@ def main():
     if ascii_only:
         sys.stdout = AsciiOut(sys.stdout)
     st = Style(color, ascii_only, tty)
-    if "--update" in flags:
-        return cmd_update(st)
+    if "--update" in flags or "--repair" in flags:
+        return cmd_update(st, repair="--repair" in flags)
     code = self_update(st, original_argv)
     if code is not None:
         return code
