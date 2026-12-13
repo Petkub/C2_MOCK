@@ -288,7 +288,8 @@ def local_mode():
                     check(code == 0 and bool(lines) and "another program has open" in lines[0] and pdf in lines[0]
                           and first_version != rel and not os.path.exists(stamp(root)),
                           f"this build: {pdf} locked: judged as usual ({dt:.1f} s), one line names the PDF, "
-                          "version kept", out)
+                          "version kept", f"exit {code}, version {first_version} (served {rel}), stamp "
+                          f"{os.path.exists(stamp(root))}, update lines {lines}, first lines: {out[:700]}")
                     check(code2 == 0 and "restarting" in out2 and version_of(root) == rel and
                           sha(target) == sha(os.path.join(repo3, *m["managed"][pdf][1].split("/"))),
                           f"this build: PDF closed, the next run finishes the update ({dt2:.1f} s)", out2)
