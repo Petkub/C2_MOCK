@@ -59,7 +59,8 @@ FAILED = []
 SECTION = ["start-up", time.time(), None]   # the test section running now, when it began, its last check
 CHECKS = [0]
 START = time.time()
-DONE = [False]          # the summary line was printed (any other way out is reported by stopped())
+DONE = [False]
+ONLY = {x for x in os.environ.get("REGRESSION_ONLY", "").split(",") if x}   # debugging: run only these sections          # the summary line was printed (any other way out is reported by stopped())
 os.environ["JUDGE_NO_UPDATE"] = "1"       # the judge never contacts GitHub during the tests
 os.environ["JUDGE_REPORT_URL"] = "off"    # ... nor the teacher's report server (report_tests uses a fake one)
 os.environ["STUPIDGRADER_HOME"] = tempfile.mkdtemp(prefix="judge_login_")   # never the real login file
@@ -160,6 +161,8 @@ def test_stop_reports():
 
 def timed(fn, *a):
     """Run one test section and print its wall time (SECTION names it if the run stops in the middle)."""
+    if ONLY and fn.__name__ not in ONLY:
+        return
     t = time.time()
     SECTION[:] = [fn.__name__, t, None]
     fn(*a)
@@ -1611,7 +1614,7 @@ def main():
     if FAILED:
         print(f"{len(FAILED)} FAILED: " + ", ".join(FAILED))
         return 1
-    print("All regression tests passed.")
+    print("All regression tests passed." + (f" (REGRESSION_ONLY={','.join(sorted(ONLY))}: not a release check)" if ONLY else ""))
     return 0
 
 

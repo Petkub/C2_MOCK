@@ -3,7 +3,8 @@ name: macos-flake
 # The macOS regression flake of 2026-12-13 (C2_PRACTICE run 49101277567: "make in the topic folder (whole topic)"
 # scored 95 / 2000): an accepted sample needed 0.5 s of CPU on the big tests (macOS libc++ cin / cout), and a stalled
 # run now and then went over the 1 s limit twice. This workflow repeats the regression and the whole-folder make on
-# macos-latest with every judged run traced (tests/trace_patch.py, CI only: exit code or signal, time, memory).
+# macos-latest with every judged run traced (tests/trace_patch.py, CI only: exit code or signal, time, memory),
+# and the report section alone 8 times per job (its timing and same-second cases, see tests/report_tests.py).
 # Runs on a push to the macos-flake branch, or by hand (Actions > macos-flake > Run workflow).
 on:
   push:
@@ -85,3 +86,33 @@ jobs:
         with:
           name: trace-stress-${{ matrix.load }}
           path: trace_stress.jsonl
+
+  reports:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3]
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+      REGRESSION_ONLY: test_reports
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Report section, 8 times
+        timeout-minutes: 50
+        run: |
+          fails=0
+          for i in 1 2 3 4 5 6 7 8; do
+            start=$(date +%s)
+            python -X faulthandler -u tests/run_regression.py > run.log 2>&1
+            code=$?
+            echo "run $i: exit $code after $(( $(date +%s) - start )) s"
+            grep -E "FAIL|STOPPED|no internet: judging|never answers" run.log || true
+            [ $code -eq 0 ] || fails=$((fails + 1))
+          done
+          echo "$fails of 8 runs failed"
+          exit $fails

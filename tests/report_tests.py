@@ -43,21 +43,56 @@ class Case:
         self.judge_dir = os.path.join(root, "Judge")
         self.srv = FakeServer({GOOD: {"name": "Petkub"}, OTHER: {"name": "Mona"}})
         self.outputs = []           # everything the judge printed in these cases (English only)
+        self.last_end = 0.0         # when the last judged run ended (judge() starts the next one in a new second)
         self.url = self.srv.start()
 
-    def judge(self, args=(), url=None, inp=None, interactive=False, cwd=None, root=None):
-        """Run the package's judge in the problem folder. Returns (exit code, output, seconds)."""
+    def env(self, url=None, interactive=False):
         env = dict(os.environ, JUDGE_NO_UPDATE="1", STUPIDGRADER_HOME=self.home,
                    JUDGE_REPORT_URL=url or self.url)
         env.pop("JUDGE_REPORT_INTERACTIVE", None)
         if interactive:
             env["JUDGE_REPORT_INTERACTIVE"] = "1"
+        return env
+
+    def new_second(self):
+        """The server tells events apart by problem, time (to the second) and code, as Code.gs does: two runs of the
+        same code that report in the same second are one event. A fast sample on a fast machine judges in well under
+        a second (macOS CI, 2026-12-13: two runs 0.8 s apart, "back online" counted 2 events, not 3), so every run
+        starts in a new second, like a student's runs."""
+        while int(time.time()) <= int(self.last_end):
+            time.sleep(0.02)
+
+    def after_result(self, url):
+        """Judge once and return (seconds from the verdict line to the end of the run, output). That is the time
+        the report adds (it is sent after the result); the difference of two whole runs also holds their compile and
+        judging noise (macOS CI, 2026-12-13: 2.42 s -> 6.70 s for a 3 s wait)."""
+        self.new_second()
+        env = dict(self.env(url), PYTHONUNBUFFERED="1")      # each line as soon as the judge prints it
+        judge = os.path.join(self.root, "Judge", "judge.py")
+        p = subprocess.Popen([sys.executable, judge, "--no-color"], cwd=self.pdir, env=env, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        lines, seen = [], None
+        for line in iter(p.stdout.readline, b""):
+            lines.append(line)
+            if seen is None and b"ACCEPTED" in line:
+                seen = time.time()
+        p.wait()
+        self.last_end = time.time()
+        out = b"".join(lines).decode("utf-8", "replace")
+        self.outputs.append(out)
+        return (self.last_end - seen if seen else None), out
+
+    def judge(self, args=(), url=None, inp=None, interactive=False, cwd=None, root=None):
+        """Run the package's judge in the problem folder. Returns (exit code, output, seconds)."""
+        env = self.env(url, interactive)
         judge = os.path.join(root or self.root, "Judge", "judge.py")
+        self.new_second()
         t0 = time.time()
         p = subprocess.run([sys.executable, judge] + list(args) + ["--no-color"], cwd=cwd or self.pdir, env=env,
                            input=(inp or "").encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            timeout=300)
         out = p.stdout.decode("utf-8", "replace")
+        self.last_end = time.time()
         self.outputs.append(out)
         return p.returncode, out, time.time() - t0
 
@@ -123,7 +158,7 @@ def same_in_both(c, sibling):
 def first_login(c):
     code, out, _ = c.judge()
     c.check(code == 0 and "ACCEPTED" in out and "Not logged in" in out and c.login_file() is None and not c.srv.requests,
-            "first run in a terminal that cannot type: judged, a one-line hint, nothing asked, nothing sent", out[-600:])
+            "first run in a terminal that cannot type: judged, a one-line hint, nothing asked, nothing sent", out)
     code, out, _ = c.judge(interactive=True, inp="\n")
     c.check(code == 0 and "ACCEPTED" in out and "Skipped" in out and (c.login_file() or {}).get("skipped") is True,
             "first run, Enter: skipped and judged", out[:900])
@@ -144,7 +179,7 @@ def first_login(c):
     code, out, _ = c.judge()
     lf = c.login_file() or {}
     c.check("not accepted any more" in out and lf.get("code") == "" and lf.get("skipped") is False,
-            "an unchecked code the server refuses is cleared (asked again next time)", out[-600:])
+            "an unchecked code the server refuses is cleared (asked again next time)", out)
     c.write(os.path.join(c.judge_dir, ".outbox.jsonl"), "")
     n = len(c.srv.raw)
     code, out, _ = c.judge(interactive=True, inp=f"{GOOD}\ny\ny\n")
@@ -170,7 +205,7 @@ def shared_login(c):
     n = len(c.srv.raw)
     code, out, _ = c.judge(interactive=True, cwd=c.pdir.replace(c.root, other), root=other)
     c.check(code == 0 and "Student code" not in out and len(c.srv.raw) == n + 1 and c.srv.raw[-1]["student"] == GOOD,
-            "another package on the same computer uses the shared login (no question)", out[-400:])
+            "another package on the same computer uses the shared login (no question)", out)
     c.write(os.path.join(other, "Judge", ".student"), OTHER + "\n")
     code, out, _ = c.judge(cwd=c.pdir.replace(c.root, other), root=other)
     c.check(c.srv.raw[-1]["student"] == OTHER, "Judge/.student overrides the shared login (this package only)",
@@ -196,7 +231,7 @@ def switches(c):
     req = len(c.srv.requests)
     code, out, _ = c.judge()
     c.check(code == 0 and "ACCEPTED" in out and len(c.srv.requests) == req and not c.outbox() and "Not logged in" not in out,
-            "--report off: nothing is sent or queued, no hint", out[-300:])
+            "--report off: nothing is sent or queued, no hint", out)
     c.judge(["--report", "on"])
     c.judge(["--sync", "on"])
     req = len(c.srv.requests)
@@ -214,15 +249,17 @@ def outbox(c):
     code, out, _ = c.judge(url=down)
     code2, out2, _ = c.judge(url=down)
     c.check(code == code2 == 0 and "ACCEPTED" in out2 and "2 results waiting" in out2 and len(c.outbox()) == 2,
-            "no internet: judged as usual, '2 results waiting' and both kept in the outbox", out2[-400:])
+            "no internet: judged as usual, '2 results waiting' and both kept in the outbox", out2)
     saved = c.read(os.path.join(c.judge_dir, ".outbox.jsonl"))
     n = len(c.srv.raw)
     code, out, _ = c.judge()
     c.check(len(c.srv.raw) == n + 3 and not c.outbox() and "waiting" not in out,
-            "back online: every waiting event is sent (not only the last), the outbox is emptied", out[-300:])
+            "back online: every waiting event is sent (not only the last), the outbox is emptied",
+            f"stored {len(c.srv.raw) - n} of 3, {len(c.outbox())} still waiting\n{out}")
     c.write(os.path.join(c.judge_dir, ".outbox.jsonl"), saved)       # an answer that was lost on the way back
     code, out, _ = c.judge()
-    c.check(len(c.srv.raw) == n + 4 and not c.outbox(), "events sent twice are stored once (event_id)")
+    c.check(len(c.srv.raw) == n + 4 and not c.outbox(), "events sent twice are stored once (event_id)",
+            f"stored {len(c.srv.raw) - n} (want 4), {len(c.outbox())} still waiting\n{out}")
     c.check(not c.srv.direct and c.srv.requests and not c.srv.answers,
             "every answer was read after following the 302 redirect (like script.googleusercontent.com)")
 
@@ -273,18 +310,20 @@ def backup_restore(c):
 
 
 def speed(c):
-    def best_of(url, n=2):
-        return min(c.judge(url=url)[2] for _ in range(n))
-    base = best_of("off")
-    down = best_of(closed_url())
+    off, out_off = c.after_result("off")
+    down, out_down = min((c.after_result(closed_url()) for _ in range(2)),
+                         key=lambda r: float("inf") if r[0] is None else r[0])
     c.srv.delay = 30                         # Google never answers
-    hang = best_of(c.url, 1)
+    hang, out_hang = c.after_result(c.url)
     c.srv.delay = 0
+    fmt = lambda t: "no verdict line" if t is None else f"{t:.2f} s"
     # Windows waits about 2 s before it reports a refused connection to a closed local port (no internet at all
     # fails at once): still within the 3 s the judge waits after the result
-    c.check(down - base < (1.0 if os.name != "nt" else 3.5),
-            f"no internet: judging is not slower ({base:.2f} s -> {down:.2f} s)")
-    c.check(hang - base < 3.0 + 1.0, f"a server that never answers: at most 3 s more, after the result ({base:.2f} s -> {hang:.2f} s)")
+    c.check(off is not None and down is not None and down - off < (1.0 if os.name != "nt" else 3.5),
+            f"no internet: judging is not slower (after the result: {fmt(off)} reports off, {fmt(down)} offline)",
+            out_down)
+    c.check(hang is not None and hang < 3.0 + 1.0,
+            f"a server that never answers: at most 3 s more, after the result ({fmt(hang)})", out_hang)
     c.judge()                                # send what the slow runs left
 
 
@@ -293,7 +332,7 @@ def never_breaks(c):
     good = c.read(p)
     c.write(p, "{ not json")
     code, out, _ = c.judge()
-    c.check(code == 0 and "ACCEPTED" in out and "Traceback" not in out, "a broken login file never breaks judging", out[-300:])
+    c.check(code == 0 and "ACCEPTED" in out and "Traceback" not in out, "a broken login file never breaks judging", out)
     c.write(p, good)
     src = os.path.join(c.judge_dir, "report.py")
     os.rename(src, src + ".off")
