@@ -1,0 +1,87 @@
+name: macos-flake
+
+# The macOS regression flake of 2026-12-13 (C2_PRACTICE run 49101277567: "make in the topic folder (whole topic)"
+# scored 95 / 2000): an accepted sample needed 0.5 s of CPU on the big tests (macOS libc++ cin / cout), and a stalled
+# run now and then went over the 1 s limit twice. This workflow repeats the regression and the whole-folder make on
+# macos-latest with every judged run traced (tests/trace_patch.py, CI only: exit code or signal, time, memory).
+# Runs on a push to the macos-flake branch, or by hand (Actions > macos-flake > Run workflow).
+on:
+  push:
+    branches: [macos-flake]
+  workflow_dispatch:
+
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: macos-latest
+    timeout-minutes: 70
+    env:
+      PYTHONUNBUFFERED: "1"
+      REGRESSION_WATCHDOG: "3300"
+      JUDGE_TRACE: ${{ github.workspace }}/trace.jsonl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Machine
+        run: sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; sw_vers; g++ --version | head -1; python --version
+      - name: Trace hook (diagnostics only, not committed)
+        run: python tests/trace_patch.py core/judge.py && python tools/build_manifest.py > /dev/null
+      - name: Regression (unbuffered, faulthandler)
+        timeout-minutes: 60
+        run: |
+          start=$(date +%s)
+          set +e
+          python -X faulthandler -u tests/run_regression.py
+          code=$?
+          echo "regression exit $code after $(( $(date +%s) - start )) s"
+          exit $code
+      - name: Trace summary
+        if: always()
+        run: python tests/trace_summary.py trace.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-regression-${{ matrix.run }}
+          path: trace.jsonl
+
+  stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        load: [none, cpu]
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Whole-folder make, 300 times
+        timeout-minutes: 50
+        run: |
+          if [ "${{ matrix.load }}" = cpu ]; then
+            for i in $(seq $(sysctl -n hw.ncpu)); do (while :; do :; done) & done
+          fi
+          start=$(date +%s)
+          set +e
+          python -X faulthandler -u tests/stress_topic.py 300
+          code=$?
+          echo "stress exit $code after $(( $(date +%s) - start )) s"
+          exit $code
+      - name: Trace summary
+        if: always()
+        run: python tests/trace_summary.py trace_stress.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trace-stress-${{ matrix.load }}
+          path: trace_stress.jsonl
