@@ -620,7 +620,7 @@
 ]
 },
 "files": {
-"CHANGELOG.txt": "d04c75841e8b9bf9099a97d1dd9ee18f5898961709639de98dea5f81f7915f1c",
+"CHANGELOG.txt": "c54fc0a16aa2b78f01affac53ccc77bd79e6efef396a048011733a90ef83be42",
 "README.txt": "7da9615b93c95d7e6fe2b43b7127d62fda2d87b5dffeb666ff26613285e2fe1f",
 "config.json": "ab65287d2a9fe234cb3c1e8055186604d02a5760a219e54c52de2bd250c48c40",
 "include/bits/stdc++.h": "1545f1f4b55b3acb866effca73203f3a9131773f147331cbf4e983ebf36d6cc9",
@@ -8384,5 +8384,5 @@
 "": "core/",
 "problems/": "problems/"
 },
-"version": "7.8.0"
+"version": "7.8.1"
 }

@@ -2,7 +2,8 @@
 """Updates the way students run them on Windows (the 4.5.1 field bug of 2026-12-13 happened on Windows).
 
   python tests/windows_update.py           local HTTP: every published version since MIN to this build
-  python tests/windows_update.py --live    live GitHub: OLDEST and NEWEST published versions to the release on GitHub
+  python tests/windows_update.py --live    live GitHub: the oldest, the field and the newest published versions to the
+                                           release on GitHub
 
 Run by .github/workflows/windows-update.yml on windows-latest (native Windows Python); it also runs on Linux and
 macOS (the lock cases need Windows and are skipped elsewhere). Same file in C2_PRACTICE and C2_MOCK (CONFIG below).
@@ -365,7 +366,7 @@ def local_mode():
 
 
 def live_mode():
-    """The release on GitHub: the oldest and the newest earlier published version update in one normal run."""
+    """The release on GitHub: the oldest, the field and the newest earlier published version update in one normal run."""
     tmp = tempfile.mkdtemp(prefix="win_live_")
     try:
         import urllib.request
@@ -373,7 +374,8 @@ def live_mode():
                                       timeout=30).read().decode().strip()
         vers = [vt for vt in published() if vkey(vt[0]) < vkey(live)]
         print(f"{REPO_NAME}: live update from GitHub (published {live}) on {sys.platform}")
-        for v, tag in (vers[0], vers[-1]) if len(vers) > 1 else vers:
+        pick = [vers[0]] + [vt for vt in vers[1:-1] if vt[0] == CONFIG["field"]] + vers[-1:] if len(vers) > 1 else vers
+        for v, tag in pick:
             root = build_package(tag, os.path.join(tmp, "pkg"))
             mine = write_code(root)
             code, out, dt = ctrl_shift_b(root, None)

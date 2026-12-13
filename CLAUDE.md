@@ -222,7 +222,7 @@ Propose the design and wait for approval before writing it.
   another program holds open (Windows: a PDF in a viewer) is skipped (`Locked`): the rest is installed, the update
   fails naming it and the next run finishes it; `move` retries a moment for virus scanners; downloads stop at once
   on Ctrl+C or a failure (`STOP`, `each_done`). `check()` keeps working with an older judge.py (no `progress`).
-- Students on an old version (status 2026-12-13, branch `updater-resilience`, not released): every installed updater
+- Students on an old version (the fix is released in 7.8.1, 2026-12-13; tested on Windows: `tests/windows_update.py`): every installed updater
   since 7.6.0 is the old one, and only it can fetch the fixed one. On a normal network one normal judge run does it
   (tested: every release to this build, `tests/release_updates.py`; from live GitHub a 4.5.1 copy reached 4.6.1 in 9 s). It fails on
   a slow link, a manifest slower than 2 s to start, or (Windows) a PDF open in a viewer, and then says nothing.

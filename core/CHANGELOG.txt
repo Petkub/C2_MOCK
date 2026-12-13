@@ -1,5 +1,41 @@
 POSN Practice Judge - changes
 
+7.8.1  อัปเดตเวอร์ชันใหม่ได้เสถียรขึ้น · คำสั่งใหม่ --repair · โจทย์ไม่เปลี่ยน
+     - การอัปเดตอัตโนมัติรับมือเน็ตช้าหรือหลุดเป็นช่วง ๆ ได้ และแสดงความคืบหน้าระหว่างตรวจไฟล์และดาวน์โหลด
+       Updates are more reliable: a slow or patchy connection is fine now, and the judge shows its progress
+       while it compares files and downloads.
+     - กด Ctrl+C ระหว่างอัปเดตแล้ว ครั้งถัดไปอัปเดตต่อจากเดิมได้ทันที ไม่ต้องรอ 10 นาที
+       Ctrl+C during an update no longer blocks the next one: the next run goes on from where it stopped.
+     - ถ้าอัปเดตไม่สำเร็จ judge จะบอกสาเหตุสั้น ๆ หนึ่งบรรทัด แล้วตรวจโค้ดด้วยเวอร์ชันเดิมตามปกติ
+       A failed update check says why in one line, then judges with the installed version as usual.
+     - ไฟล์ PDF ที่เปิดค้างไว้ไม่ทำให้อัปเดตพังอีกต่อไป ไฟล์อื่นอัปเดตครบ judge บอกชื่อไฟล์ที่ต้องปิด
+       และครั้งถัดไปจะอัปเดตไฟล์นั้นให้
+       A PDF left open in a viewer no longer breaks the update: everything else is installed, the judge names
+       the file to close, and the next run finishes it.
+     - คำสั่งใหม่ --repair (เช่น python3 ../Judge/judge.py --repair) ตรวจไฟล์ของ judge ทุกไฟล์และซ่อมไฟล์ที่เสีย
+       (ช้ากว่า --update เพราะต้องอ่านทุกไฟล์)
+       New: --repair (e.g. python3 ../Judge/judge.py --repair) re-checks every judge file and repairs damaged
+       ones (slower than --update: it reads them all).
+     - โจทย์ ชุดทดสอบ และไฟล์โค้ดของคุณไม่เปลี่ยน
+       No problem, test or code file changes.
+     ถ้ายังติดอยู่ที่เวอร์ชันเก่า (กรอบหัวเรื่องยังไม่ขึ้น Judge v7.8.1):
+     If you are still on an older version (the header box does not show Judge v7.8.1):
+     1. ปิดไฟล์ PDF ของโจทย์ทุกไฟล์ แล้วสั่งตรวจโจทย์ตามปกติหนึ่งครั้ง (เช่น Ctrl+Shift+B) รอจนเสร็จ
+        อาจใช้เวลาหลายนาที ระหว่างนั้นอย่ากด Ctrl+C
+        Close every problem PDF and run the judge once as usual (e.g. Ctrl+Shift+B). Wait until it finishes:
+        it may take a few minutes; do not press Ctrl+C.
+     2. ถ้ายังไม่ขึ้น v7.8.1 ให้รอ 10 นาที (หรือลบไฟล์ Judge\.update_check) แล้วสั่งตรวจอีกครั้ง
+        ถ้าเป็นไปได้ให้ใช้เน็ตที่เร็วกว่า
+        Still not v7.8.1: wait 10 minutes (or delete Judge\.update_check) and run the judge again, on a faster
+        network if you can.
+     3. วิธีสุดท้าย: เปิด terminal ในโฟลเดอร์ C2_Mock_Test แล้วพิมพ์ (Windows ใช้ python, macOS / Linux ใช้ python3)
+        Last resort: open a terminal in the C2_Mock_Test folder and type (Windows: python, macOS / Linux: python3)
+          python -c "import urllib.request as u; open('Judge/updater.py','wb').write(u.urlopen('https://raw.githubusercontent.com/Petkub/C2_MOCK/main/core/updater.py', timeout=60).read())"
+        แล้วพิมพ์ต่อในโฟลเดอร์เดียวกัน: python Judge\judge.py --update
+        (หรือพิมพ์ judge update ในโฟลเดอร์ชุด macOS / Linux: make update)
+        then, in the same folder: python Judge\judge.py --update
+        (or judge update in a set folder; macOS / Linux: make update).
+
 7.8.0  Track A เรียงข้อใหม่จากง่ายไปยากทุกชุด · โจทย์ใหม่ 5 ข้อ · โจทย์ 2 ข้อมีขอบเขตเล็กลง · ถ้อยคำชัดขึ้นหลายข้อ · คำสั่ง make update
      - ทุกชุดของ Track A (Mock_A01 ถึง Mock_A14) เรียงข้อใหม่ให้ยากขึ้นตามลำดับข้อ โจทย์ยังอยู่ในชุดเดิม
        แต่หมายเลขข้อเปลี่ยน ไฟล์โค้ดอยู่ที่เดิม (ตามหมายเลขข้อ) ถ้าเคยเขียนโค้ดในชุด Track A ไว้แล้ว
