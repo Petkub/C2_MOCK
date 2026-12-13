@@ -263,10 +263,9 @@ Propose the design and wait for approval before writing it.
 2. If the release moves, replaces or re-titles problems: first save the released `problems.json` (exact bytes, e.g.
    `git show v7.2:problems/batch/problems.json`) as `tools/moves/problems_<released version>.json`, and put re-titled
    problems in `RENAMED` in `tools/build_manifest.py`.
-   Every released version needs its file, also one that changed nothing: 7.8.0 shipped without
-   `problems_7.7.0.json`, so students who updated from 7.7.0 got no moves (45 reordered and 5 replaced problems kept
-   the code in the old slot; their `.moves_done` already lists 7.7.0, so this cannot be redone safely). Added
-   2026-12-13 for students still on 7.7.0; `tests/release_updates.py` now fails when a release's moves are missing.
+   Every released version needs its file: 7.8.0 shipped without `problems_7.7.0.json` (no student had a package
+   before 7.8.0, so nobody was affected); added 2026-12-13, and `tests/release_updates.py` now fails when a
+   release's moves are missing.
 3. Bump `VERSION`, run `python3 tools/build_manifest.py` (it also rewrites `bot_index.json` with the new version),
    commit them with the change, push. The teacher's bot (C2_BOT) reads `bot_index.json` from GitHub after the first
    judge event of the new version and updates its problem list by itself; statement pictures: `npm run after-release`
