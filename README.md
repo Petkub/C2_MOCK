@@ -34,7 +34,8 @@ VERSION                          the version students see ("Judge v1.3")
 manifest.json                    generated, served to students by GitHub; never edit by hand
 ```
 
-What a student has (7.2 is the first release students get; one folder per problem):
+What a student has (7.2 is the first release students get; one folder per problem). **Now:** the current version is in
+`VERSION` (7.8.2 on 2026-12-14), and students use it (the first students got 7.8.0):
 
 ```
 C2_Mock_Test/
