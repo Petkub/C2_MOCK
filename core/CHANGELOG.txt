@@ -1,5 +1,11 @@
 POSN Practice Judge - changes
 
+7.8.2  หน้าปกชุด Track B ไม่บอกเทคนิคแล้ว · โจทย์ไม่เปลี่ยน
+     - หน้าปกของชุด Track B (Mock_B01 ถึง Mock_B08) ไม่มีบรรทัด "เทคนิคในชุดนี้" แล้ว หน้าปกทั้งสอง Track ไม่บอกใบ้
+       Track B covers (Mock_B01 to Mock_B08) no longer list techniques; covers in both tracks give no hints.
+     - โจทย์ ชุดทดสอบ และไฟล์โค้ดของคุณไม่เปลี่ยน
+       No problem, test or code changes.
+
 7.8.1  อัปเดตเวอร์ชันใหม่ได้เสถียรขึ้น · คำสั่งใหม่ --repair · โจทย์ไม่เปลี่ยน
      - การอัปเดตอัตโนมัติรับมือเน็ตช้าหรือหลุดเป็นช่วง ๆ ได้ และแสดงความคืบหน้าระหว่างตรวจไฟล์และดาวน์โหลด
        Updates are more reliable: a slow or patchy connection is fine now, and the judge shows its progress

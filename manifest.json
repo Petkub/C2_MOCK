@@ -620,7 +620,7 @@
 ]
 },
 "files": {
-"CHANGELOG.txt": "c54fc0a16aa2b78f01affac53ccc77bd79e6efef396a048011733a90ef83be42",
+"CHANGELOG.txt": "68f6af20a1990585efbd8d7601cd3c6e5fa7dce51c967977bfa980c652b4294e",
 "README.txt": "7da9615b93c95d7e6fe2b43b7127d62fda2d87b5dffeb666ff26613285e2fe1f",
 "config.json": "ab65287d2a9fe234cb3c1e8055186604d02a5760a219e54c52de2bd250c48c40",
 "include/bits/stdc++.h": "1545f1f4b55b3acb866effca73203f3a9131773f147331cbf4e983ebf36d6cc9",
@@ -6686,7 +6686,7 @@
 "problems/batch/Mock_B08/6/gen.py": "f3e931089ea9231bdddbde0771bbf3258953ff365a821ea763a664423de635d8",
 "problems/batch/Mock_B08/6/manifest.json": "f8f1ec9774df11073273b9f81e1d0b29347aac0017785d3b433d2cedd2f1bb28",
 "problems/batch/problems.json": "70c96a7be03f79c2b019d1078d3dd06e5079bc9c691232aee0356675c603f4c5",
-"problems/batch/sets.json": "9ae873ea97a2f8d4cd06e0dd6776faf8912ac92f176149f2e61048f4d5881bb6",
+"problems/batch/sets.json": "a42594ebe37158ee108d4bf7b1dc222c89035daf89808bc535214062d6b55156",
 "report.py": "31a0b6ab4c4400ffaa944ef373eb1f1bce776a86dbe9c71b254854f7521f0c93",
 "updater.py": "d96cc028362db8aa61c58b6bf0e1005fbe21dc625d96965c4886935ce65ac02a"
 },
@@ -7232,7 +7232,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B01/Mock_B01.pdf": [
-"e59a10396e5c46401c12fbeedbf2ebdb9357b2cd12a0b9d7b5ef022e304b35a4",
+"4108fef611a621037811bec9b60df98c9e860dbea1e66088e42c099a94f85333",
 "student/Mock_B01/Mock_B01.pdf"
 ],
 "Mock_B01/judge.bat": [
@@ -7268,7 +7268,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B02/Mock_B02.pdf": [
-"ff1f525723f582507e780ebc0bf1277e90a2bdc277c6010e998c7ce64ba270b9",
+"5513a7256b534edf368576037beb536e6b6df0cd209f997cba376e28adcc5668",
 "student/Mock_B02/Mock_B02.pdf"
 ],
 "Mock_B02/judge.bat": [
@@ -7304,7 +7304,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B03/Mock_B03.pdf": [
-"5da1298312f2399773add51037a9d81a01941db61da1fbafc597dc5737216e7d",
+"97ff5e9db5bfe6e551dd4482ea5dfdd3c4331cb63ae6e74d30d36a94a6ab03b4",
 "student/Mock_B03/Mock_B03.pdf"
 ],
 "Mock_B03/judge.bat": [
@@ -7340,7 +7340,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B04/Mock_B04.pdf": [
-"d24740578c583fab6fae1d190f9ddebf39ef48f379e8619bcab7ed6b36ff6442",
+"c0eba558070abf7f84f8fa99e0b831761c7b4bc8a3526902b2eeaf7c273c1080",
 "student/Mock_B04/Mock_B04.pdf"
 ],
 "Mock_B04/judge.bat": [
@@ -7376,7 +7376,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B05/Mock_B05.pdf": [
-"3dbff34f6fc25e8ff4b4da3e94e108fa5ee62da1a244f1b2c120e693699c0c00",
+"39a6796efe2c898e382e8b8b8bc30209c477dcb10108ce2972493d047f66b662",
 "student/Mock_B05/Mock_B05.pdf"
 ],
 "Mock_B05/judge.bat": [
@@ -7412,7 +7412,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B06/Mock_B06.pdf": [
-"f7042572999160003672010cf92ded4992d5e132ef57f90b043472fe7ab1cc70",
+"68006db3e96a29b51681df00894fa24d78e2b0b88f7b6b7806415deba27b9aff",
 "student/Mock_B06/Mock_B06.pdf"
 ],
 "Mock_B06/judge.bat": [
@@ -7448,7 +7448,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B07/Mock_B07.pdf": [
-"fadb0baadf11bcaa92eef1c04ef3c16845216f0cc3d87c02db6a0031f676027b",
+"a07b8bb8037923b8f919f1007057488361f75973e221c886e30f4e75c96d270c",
 "student/Mock_B07/Mock_B07.pdf"
 ],
 "Mock_B07/judge.bat": [
@@ -7484,7 +7484,7 @@
 "student/set_files/Makefile"
 ],
 "Mock_B08/Mock_B08.pdf": [
-"202a0516316f44a587ef480775fc9fbf42f45c0999d8c89e7650eb5af1547435",
+"d55ad08224ab3b0aee45dc33b10f152403fef4bc0bf878e62053cd7fc2334dc9",
 "student/Mock_B08/Mock_B08.pdf"
 ],
 "Mock_B08/judge.bat": [
@@ -8384,5 +8384,5 @@
 "": "core/",
 "problems/": "problems/"
 },
-"version": "7.8.1"
+"version": "7.8.2"
 }
