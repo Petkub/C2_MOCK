@@ -160,8 +160,8 @@ def one_update(label, ref, tmp, url, version, new_build):
     for rel in sorted(snapshot(root)):
         if CODE.match(rel):
             text = f"// {label}: my code for {rel}\nint main() {{ return 0; }}\n"
-            with open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8") as f:
-                f.write(text)
+            with open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8", newline="") as f:
+                f.write(text)       # newline="": the bytes hashed below, also on Windows (no \r\n)
             written[rel] = hashlib.sha256(text.encode("utf-8")).hexdigest()
     notes = os.path.join(root, "my_notes.txt")                 # a file the updater never shipped
     with open(notes, "w", encoding="utf-8") as f:
