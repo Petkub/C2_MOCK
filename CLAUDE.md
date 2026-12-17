@@ -260,6 +260,15 @@ Propose the design and wait for approval before writing it.
   tracker's scores follow. Regression: `test_future_update` (a fake 7.3 over local HTTP: re-titled, replaced and
   moved problems inside a set and across sets, a clash, files the updater did not ship, tracker scores kept, a quiet
   second run).
+- An update stopped half-way (fix 2026-12-18, `moves_due` / `forget_moves`, the same code in all four packages): when
+  a package file is locked after the Judge files are in, the previous release's manifest stays installed, and an
+  updater before the fix still wrote the backed-up problems.json's hash into `Judge/.moves_done`, so the finished
+  update skipped its moves for good. Now `follow_moves` neither moves nor records until the installed manifest lists
+  the installed problems.json, and the run that installs a new manifest first drops that hash when the replaced
+  manifest lists the backed-up problems.json itself (no moves from it can have run). Regression
+  `test_interrupted_moves`: a normal update as the reference, the same update stopped by a locked file in this
+  updater and in the last release's (`RELEASED_UPDATER`), each finished by one normal run, and a later release with
+  the same problems.json (no second moves).
 - There is no legacy manifest, no bootstrap view and no code for layouts before 7.2 (`Mock_K/N.cpp`): they were
   removed with 7.2 because no student ever had those packages. Do not add them back.
 

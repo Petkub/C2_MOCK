@@ -6688,7 +6688,7 @@
 "problems/batch/problems.json": "70c96a7be03f79c2b019d1078d3dd06e5079bc9c691232aee0356675c603f4c5",
 "problems/batch/sets.json": "a42594ebe37158ee108d4bf7b1dc222c89035daf89808bc535214062d6b55156",
 "report.py": "31a0b6ab4c4400ffaa944ef373eb1f1bce776a86dbe9c71b254854f7521f0c93",
-"updater.py": "57f38784fd845974bed55ca4877f73e3d51b2b663a7cb88dae7591814fe50c52"
+"updater.py": "887f411a2a2b2661b99e560e56857f45c66898ff9bed771cb9e097b02052510f"
 },
 "managed": {
 ".vscode/settings.json": [
