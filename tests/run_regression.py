@@ -1566,6 +1566,53 @@ def test_future_update(root=None):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_starter_rule():
+    """updater.is_starter decides which code files a move may leave behind or write over: only an empty file or the
+    untouched template; the student's comments or functions above an untouched main() are code (2026-12-17)."""
+    print("Starter files (what a move may leave behind or write over)")
+    updater = load_updater(os.path.join(REPO, "core"))
+    tmp = tempfile.mkdtemp(prefix="judge_starter_")
+    try:
+        main = "int32_t main() {\n    cin.tie(0); ios::sync_with_stdio(0);\n\n    return 0;\n}\n"
+        head = "#include <bits/stdc++.h>\nusing namespace std;\n\n"
+        helper = head + "bool isPrime(int n) { return n > 1; }\n" + main
+        cases = {"empty": ("", True), "template": (head + main, True), "template, no includes": (main, True),
+                 "helper above main": (helper, False),
+                 "comment above main": ("// my notes\n" + head + main, False),
+                 "code in main": (head + main.replace("return 0;", "cout << 1;\n    return 0;"), False),
+                 "CRLF template": ((head + main).replace("\n", "\r\n"), True),
+                 "BOM template": ("\ufeff" + head + main, True),
+                 "int main template": (head + main.replace("int32_t", "int"), True),
+                 "comment on the include line": (head.replace("<bits/stdc++.h>", "<bits/stdc++.h> // idea: sort") + main, False),
+                 "another include": ("#include <vector>\n" + head + main, False)}
+        for name, (text, want) in cases.items():
+            p = os.path.join(tmp, "x.cpp")
+            with open(p, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+            check(updater.is_starter(p) == want, f"is_starter: {name} -> {want}")
+        # apply_moves: a file with a helper above an untouched main() moves, and a move never writes over one
+        a, b = "Mock_A01/2/A01-2.cpp", "Mock_A01/3/A01-3.cpp"
+        for rel, text in ((a, "// mine A\n" + helper), (b, "// mine B\n" + helper)):
+            os.makedirs(os.path.join(tmp, *rel.split("/")[:-1]), exist_ok=True)
+            with open(os.path.join(tmp, *rel.split("/")), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        done = updater.apply_moves(tmp, [[a, b]])
+        dst = done[0][1] if done else None
+        check(done and done[0][2] and read_text(os.path.join(tmp, *b.split("/"))) == "// mine B\n" + helper
+              and dst and read_text(os.path.join(tmp, *dst.split("/"))) == "// mine A\n" + helper,
+              "apply_moves: helper-above-main code moves and is never written over (clash -> old/)", repr(done))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def read_text(path):
+    try:
+        with open(path, encoding="utf-8", newline="") as f:
+            return f.read()
+    except OSError:
+        return None
+
+
 def main():
     global judge
     if not shutil.which("g++"):
@@ -1605,6 +1652,7 @@ def main():
             timed(test_update_resilience)
             timed(test_data)
             timed(test_manifest)
+            timed(test_starter_rule)
             timed(test_bot_index)
             timed(test_stop_reports)
     finally:

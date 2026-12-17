@@ -17,7 +17,11 @@ Expected:
 - no file is lost: every file that was there (outside Judge/) is still there, or its bytes are in the package or in
   Judge/.backup/ (a replaced or retired package file);
 - the file the updater never shipped is untouched;
-- a second run is quiet (no update, no move, nothing changes)."""
+- a second run is quiet (no update, no move, nothing changes).
+Every third code file is the untouched template with the student's function above main(): that is code too, so it
+moves like any other and is never written over. An updater before 7.8.3 called such a file a starter (its test only
+looked at the end of the file), so these files also show that the moves run in the new build's code (the restarted
+judge), not in the old judge that downloaded it."""
 import functools, hashlib, http.server, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, threading, time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,7 +52,7 @@ def git(*args, binary=False):
 
 def sources():
     """[(label, tag)] of every release from FIRST on, oldest first."""
-    if not os.path.isdir(os.path.join(REPO, ".git")):
+    if not os.path.exists(os.path.join(REPO, ".git")):      # a dir, or a file in a git worktree
         return []
     tags = [t for t in git("tag").split() if re.fullmatch(r"v[0-9]+(\.[0-9]+)*", t) and vkey(t) >= FIRST]
     return sorted(((t[1:], t) for t in tags), key=lambda lr: vkey(lr[0]))
@@ -157,12 +161,14 @@ def one_update(label, ref, tmp, url, version, new_build):
     new_problems = json.load(open(os.path.join(new_build, "problems", "batch", "problems.json"), encoding="utf-8"))
     places = expected_places(old_problems, new_problems, load_layout(new_build), renamed_map(new_build))
     written = {}
-    for rel in sorted(snapshot(root)):
-        if CODE.match(rel):
-            text = f"// {label}: my code for {rel}\nint main() {{ return 0; }}\n"
-            with open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8", newline="") as f:
-                f.write(text)       # newline="": the bytes hashed below, also on Windows (no \r\n)
-            written[rel] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    for i, rel in enumerate(r for r in sorted(snapshot(root)) if CODE.match(r)):
+        text = f"// {label}: my code for {rel}\nint main() {{ return 0; }}\n"
+        if i % 3 == 1:          # a function above an untouched template main() (no comment): code, not a starter
+            text = (f"#include <bits/stdc++.h>\nusing namespace std;\n\nint helper_{i}(int x) {{ return 2 * x; }}\n\n"
+                    "int32_t main() {\n    cin.tie(0); ios::sync_with_stdio(0);\n\n    return 0;\n}\n")
+        with open(os.path.join(root, *rel.split("/")), "w", encoding="utf-8", newline="") as f:
+            f.write(text)       # newline="": the bytes hashed below, also on Windows (no \r\n)
+        written[rel] = hashlib.sha256(text.encode("utf-8")).hexdigest()
     notes = os.path.join(root, "my_notes.txt")                 # a file the updater never shipped
     with open(notes, "w", encoding="utf-8") as f:
         f.write("my notes\n")

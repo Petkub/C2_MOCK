@@ -1,5 +1,13 @@
 POSN Practice Judge - changes
 
+7.8.3  อัปเดตปลอดภัยขึ้นสำหรับไฟล์ที่เขียนฟังก์ชันไว้เหนือ main() · โจทย์ไม่เปลี่ยน
+     - ไฟล์ที่มีฟังก์ชันหรือคอมเมนต์ของคุณอยู่เหนือ main() ที่ยังไม่ได้แก้ นับเป็นโค้ดของคุณเสมอ เมื่อการอัปเดตย้ายหรือเปลี่ยนโจทย์
+       ไฟล์นี้จะย้ายตามโจทย์ของมัน และจะไม่ถูกเขียนทับ
+       Safer updates: a file with your own functions or comments above an untouched main() always counts as your
+       code; when an update moves or replaces problems, it follows its problem and is never written over.
+     - โจทย์ ชุดทดสอบ และไฟล์โค้ดของคุณไม่เปลี่ยน
+       No problem, test or code file changes.
+
 7.8.2  หน้าปกชุด Track B ไม่บอกเทคนิคแล้ว · โจทย์ไม่เปลี่ยน
      - หน้าปกของชุด Track B (Mock_B01 ถึง Mock_B08) ไม่มีบรรทัด "เทคนิคในชุดนี้" แล้ว หน้าปกทั้งสอง Track ไม่บอกใบ้
        Track B covers (Mock_B01 to Mock_B08) no longer list techniques; covers in both tracks give no hints.

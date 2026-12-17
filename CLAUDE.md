@@ -30,7 +30,9 @@ history either): the "Interactive protocol" and "Communication problems" section
    after 7.2 moves or replaces problems, the manifest's `moves` let a student's written file follow its problem
    once (`follow_moves` in `updater.py`): by English title to `Mock_<set>/<n>/<set>-<n>.cpp` (also into another
    set); a replaced problem's file to `Mock_<set>/old/<n>_<OldTitle>.cpp`; never over written code (on a clash the
-   incoming file goes to `Mock_<set>/old/<name>_moved.cpp` and the judge prints it); empty starters stay; nothing
+   incoming file goes to `Mock_<set>/old/<name>_moved.cpp` and the judge prints it); empty starters stay
+   (`is_starter`: an empty file or the exact template, its `#include` / `using` lines + the untouched main(); since
+   7.8.3 a function or comment above main() is code); nothing
    deleted; every move printed once (`show_moves` in `judge.py`), the second run is quiet.
 4. **Never delete files the updater does not own.** No "wipe and reinstall" step, ever.
 5. **Fail safe.** If the network is down or too slow, a file is locked or a hash does not match, keep the current
@@ -249,8 +251,8 @@ Propose the design and wait for approval before writing it.
 - Moves (releases after 7.2 move, replace and re-title problems): `moves` is {sha256 of an earlier release's
   `problems.json`: [[from, to], ...]}, built by `build_manifest.py` from `tools/moves/problems_<v>.json` (exact bytes of
   release `<v>`; only these files make moves, git tags are not read.
-  Now: 7.2, 7.3, 7.4, 7.5.0, 7.6.0, 7.7.0; 7.8.0, 7.8.1 and 7.8.2 have the bytes of the current
-  problems.json). The same English title = the same problem (`RENAMED` in `build_manifest.py` maps an
+  Now: 7.2, 7.3, 7.4, 7.5.0, 7.6.0, 7.7.0; 7.8.0, 7.8.1, 7.8.2 and 7.8.3 have the bytes of the
+  current problems.json). The same English title = the same problem (`RENAMED` in `build_manifest.py` maps an
   old title to a new one; without it a re-title counts as a replacement); a problem that is no longer in the sets
   goes to `Mock_<set>/old/<n>_<OldTitle>.cpp`. After an update, `follow_moves` finds the hash of the `problems.json`
   it replaced (in `Judge/.backup/`), applies the pairs once (`Judge/.moves_done`) under the rules of hard constraint
